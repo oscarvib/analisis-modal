@@ -1,0 +1,2521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Análisis Modal</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f6e6e">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTQ2MzVmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMGEyYTI5Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2cpIi8+CjxnIGZpbGw9IiM3ZmUwZDIiPgo8Y2lyY2xlIGN4PSIxNTAiIGN5PSIxMTIiIHI9IjExIi8+PGNpcmNsZSBjeD0iMTUwIiBjeT0iMTUwIiByPSIxMSIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjE4OCIgcj0iMTEiLz4KPGNpcmNsZSBjeD0iMjU2IiBjeT0iMTEyIiByPSIxMSIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjE1MCIgcj0iMTEiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIxODgiIHI9IjExIi8+CjxjaXJjbGUgY3g9IjM2MiIgY3k9IjExMiIgcj0iMTEiLz48Y2lyY2xlIGN4PSIzNjIiIGN5PSIxNTAiIHI9IjExIi8+PGNpcmNsZSBjeD0iMzYyIiBjeT0iMTg4IiByPSIxMSIvPgo8L2c+CjxnIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CjxwYXRoIGQ9Ik03NiAzMzBINDM2IiBzdHJva2U9IiM3ZmUwZDIiIHN0cm9rZS13aWR0aD0iMTAiIHN0cm9rZS1kYXNoYXJyYXk9IjQgMjIiIG9wYWNpdHk9Ii43Ii8+CjxwYXRoIGQ9Ik03NiAzMzBDMTQwIDIzNiAxODYgMjM2IDI1NiAzMzBTMzcyIDQyNCA0MzYgMzMwIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMjAiLz4KPC9nPgo8ZyBmaWxsPSIjZjA4YTRiIiBzdHJva2U9IiMwYTJhMjkiIHN0cm9rZS13aWR0aD0iNiI+CjxjaXJjbGUgY3g9Ijc2IiBjeT0iMzMwIiByPSIxOSIvPjxjaXJjbGUgY3g9IjE2NiIgY3k9IjI2MiIgcj0iMTkiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIzMzAiIHI9IjE5Ii8+PGNpcmNsZSBjeD0iMzQ2IiBjeT0iMzk4IiByPSIxOSIvPjxjaXJjbGUgY3g9IjQzNiIgY3k9IjMzMCIgcj0iMTkiLz4KPC9nPgo8cGF0aCBkPSJNOTYgNDQ2aDMyMCIgc3Ryb2tlPSIjN2ZlMGQyIiBzdHJva2Utd2lkdGg9IjE0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+Cg=="><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#eef0ee; --panel:#ffffff; --side:#f7f8f7; --ink:#1d2321; --mute:#68706c; --line:#d6dad6; --grid:#e8ebe7;
+  --acc:#0f6e6e; --acc2:#c2571a; --sel:#0f6e6e1c; --selS:#0f6e6e33; --warn:#b33a3a; --hov:#0000000a;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", monospace;
+  --sans: "Segoe UI", "IBM Plex Sans", system-ui, sans-serif;
+  --sbw: 330px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#121614; --panel:#1b201e; --side:#171c1a; --ink:#e3e7e4; --mute:#97a19c; --line:#2f3633; --grid:#262c29; --acc:#3fb6a8; --acc2:#f08a4b; --sel:#3fb6a81c; --selS:#3fb6a838; --warn:#e06b6b; --hov:#ffffff0a; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.4 var(--sans);overflow:hidden}
+body{display:grid;grid-template-rows:28px 36px 1fr 24px;height:100vh}
+/* ---------- menú */
+#menubar{display:flex;align-items:stretch;background:var(--panel);border-bottom:1px solid var(--line);padding-left:6px;user-select:none}
+#menubar .mi{padding:0 10px;display:flex;align-items:center;cursor:default;border-radius:4px;margin:2px 0}
+#menubar .mi:hover,#menubar .mi.open{background:var(--sel)}
+#menubar .brand{margin-left:auto;padding:0 12px;display:flex;align-items:center;color:var(--mute);font-size:12px}
+.menu{position:fixed;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px #0003;padding:4px;min-width:250px;user-select:none}
+.menu .it{display:flex;gap:16px;align-items:center;padding:5px 10px 5px 26px;border-radius:4px;cursor:default;white-space:nowrap;position:relative}
+.menu .it:hover{background:var(--sel)}
+.menu .it.dis{opacity:.4;pointer-events:none}
+.menu .it .k{margin-left:auto;color:var(--mute);font-size:11px}
+.menu .it .ck{position:absolute;left:9px}
+.menu .sep{height:1px;background:var(--line);margin:4px 6px}
+.menu .it.sub::after{content:'▸';margin-left:auto;color:var(--mute)}
+/* ---------- barra herramientas */
+#toolbar{display:flex;align-items:center;gap:2px;padding:0 8px;background:var(--panel);border-bottom:1px solid var(--line)}
+#toolbar button{border:1px solid transparent;background:none;color:var(--ink);height:28px;min-width:30px;padding:0 7px;border-radius:5px;cursor:pointer;display:flex;align-items:center;gap:5px;font:12px var(--sans)}
+#toolbar button:hover{background:var(--sel);border-color:var(--line)}
+#toolbar button:disabled{opacity:.35;pointer-events:none}
+#toolbar .sp{width:1px;height:20px;background:var(--line);margin:0 6px}
+#toolbar svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- área principal */
+#main{display:grid;grid-template-columns:var(--sbw) 5px 1fr;min-height:0}
+#side{display:grid;grid-template-rows:1fr 5px var(--ph,300px);background:var(--side);min-height:0;border-right:1px solid var(--line)}
+#tree{overflow:auto;padding:4px 0;outline:none;user-select:none;min-height:0}
+#tree .r{display:flex;align-items:center;gap:4px;height:23px;padding-right:8px;cursor:default;white-space:nowrap;border:1px solid transparent}
+#tree .r:hover{background:var(--hov)}
+#tree .r.s{background:var(--sel)}
+#tree:focus .r.s{background:var(--selS)}
+#tree .r.drop{border:1px dashed var(--acc);background:var(--sel)}
+#tree .tw{width:14px;text-align:center;color:var(--mute);font-size:10px;flex:none;cursor:pointer}
+#tree .ic{width:16px;height:16px;flex:none;display:flex;align-items:center;justify-content:center}
+#tree .ic svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#tree .lb{overflow:hidden;text-overflow:ellipsis}
+#tree .lb.dof{font-family:var(--mono);font-size:12px}
+#tree .mt{color:var(--mute);font-size:11px;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono)}
+#tree input[type=checkbox]{margin:0 2px;flex:none}
+#tree input.ren{font:12px var(--mono);padding:1px 4px;border:1px solid var(--acc);border-radius:3px;background:var(--panel);color:var(--ink);width:100%}
+.split{background:transparent;cursor:col-resize}
+.split:hover,.split.on{background:var(--acc)}
+.splitH{cursor:row-resize}
+#props{overflow:auto;background:var(--panel);border-top:1px solid var(--line);padding:8px 10px}
+#props h3{margin:0 0 8px;font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--mute);font-weight:600}
+#props .pg{display:grid;grid-template-columns:96px 1fr;gap:5px 8px;align-items:center;margin-bottom:10px}
+#props .pg>label{color:var(--mute);font-size:12px}
+#props .pg .v{font-family:var(--mono);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+#props .dofed{display:grid;grid-template-columns:1fr 70px 70px;gap:4px}
+#props .sub{font-size:11px;color:var(--acc);font-weight:600;margin:8px 0 4px;grid-column:1/-1;border-bottom:1px solid var(--grid);padding-bottom:2px}
+#content{display:grid;grid-template-rows:34px 1fr;min-width:0;min-height:0}
+#tabs{display:flex;align-items:flex-end;gap:2px;padding:0 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+#tabs button{border:1px solid transparent;border-bottom:none;background:none;color:var(--mute);padding:7px 14px;border-radius:6px 6px 0 0;cursor:pointer;font:inherit;margin-bottom:-1px}
+#tabs button.on{background:var(--panel);border-color:var(--line);color:var(--ink);font-weight:600}
+#pages{overflow:auto;min-height:0;background:var(--bg)}
+.page{display:none;padding:12px 14px}.page.on{display:block}
+#status{display:flex;align-items:center;gap:18px;padding:0 10px;background:var(--acc);color:#fff;font-size:12px}
+#status .r{margin-left:auto;font-family:var(--mono);opacity:.9}
+/* ---------- controles */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.card h2{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);margin:0 0 8px;font-weight:600;display:flex;align-items:center;gap:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--mute)}
+input[type=number],input[type=text],select,textarea{font:12px var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:4px 6px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--acc);border-color:var(--acc)}
+input[type=number]{width:84px}
+button.b{font:12px var(--sans);font-weight:500;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:5px 11px;border-radius:5px;cursor:pointer;white-space:nowrap}
+button.b:hover{border-color:var(--acc)}
+button.b.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button.b.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+button.b.sm{padding:2px 8px;font-size:11px}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:3px 7px;border-bottom:1px solid var(--grid);text-align:left;white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:11px;position:sticky;top:0;background:var(--panel);z-index:1}
+td.n,th.n{text-align:right;font-family:var(--mono)}
+tr.sel td{background:var(--sel)}
+tr.clk{cursor:pointer}
+tr.clk:hover td{background:var(--hov)}
+.scroll{overflow:auto}
+canvas.plot{width:100%;display:block;border-radius:6px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px;border-radius:2px}
+.hint{font-size:11px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:12px var(--mono);border:1px solid var(--acc);color:var(--acc);border-radius:12px;padding:2px 8px;cursor:pointer;background:var(--sel)}
+.chip:hover{background:var(--acc);color:#fff}
+.chk{display:flex;gap:5px;align-items:center;font-size:12px;white-space:nowrap}
+.warnbar{background:#d39b2a22;border:1px solid #d39b2a;color:var(--ink);border-radius:6px;padding:6px 10px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.gl{display:grid;grid-template-columns:440px 1fr;gap:12px;align-items:start}
+.gl2{display:grid;grid-template-columns:1fr 290px;gap:12px;align-items:start}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:1250px){.gl,.gl2,.g2{grid-template-columns:1fr}}
+.v3{width:100%;height:calc(100vh - 210px);min-height:420px;display:block;border-radius:6px;background:var(--bg);cursor:grab}
+.pts input{width:100%;border:1px solid transparent;background:transparent;padding:2px 4px}
+.pts input:hover{border-color:var(--line)}
+.pts input:focus{background:var(--bg)}
+.pts td{padding:1px 3px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+.x{color:var(--mute);cursor:pointer;padding:0 4px}
+.x:hover{color:var(--warn)}
+/* ---------- diálogo */
+#dlgWrap{position:fixed;inset:0;background:#0005;display:none;align-items:center;justify-content:center;z-index:100}
+#dlgWrap.on{display:flex}
+#dlg{background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 20px 50px #0005;min-width:380px;max-width:600px}
+#dlg .t{padding:10px 14px;border-bottom:1px solid var(--line);font-weight:600}
+#dlg .c{padding:14px}
+#dlg .c .pg{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center}
+#dlg .bt{padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.drophint{position:fixed;inset:0;background:#0f6e6e22;border:3px dashed var(--acc);display:none;align-items:center;justify-content:center;font-size:20px;color:var(--acc);z-index:90;pointer-events:none}
+.drophint.on{display:flex}
+#impWrap{position:fixed;inset:0;background:#0006;display:none;z-index:95;padding:1.5vh 1.5vw}
+#impWrap.on{display:block}
+.impBox{background:var(--panel);border-radius:8px;height:100%;display:grid;grid-template-rows:auto 1fr auto;border:1px solid var(--line);box-shadow:0 20px 60px #0006}
+.ih,.if{padding:9px 14px;display:flex;gap:10px;align-items:center}
+.ih{border-bottom:1px solid var(--line);font-weight:600}
+.if{border-top:1px solid var(--line)}
+.ib{display:grid;grid-template-columns:380px 1fr;min-height:0}
+.ibl{overflow:auto;padding:10px 12px;border-right:1px solid var(--line);background:var(--side)}
+.ibr{overflow:auto;padding:10px 12px}
+.ibl h4{margin:12px 0 6px;font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--acc)}
+.ibl h4:first-child{margin-top:0}
+.ig{display:grid;grid-template-columns:135px minmax(0,1fr);gap:5px 8px;align-items:center;font-size:12px}
+.ig>span:first-child,.ig>label{color:var(--mute)}
+.ig input[type=number]{width:80px}
+.ig select,.ig input[type=text]{width:100%}
+.ig .chk{white-space:normal}
+.ibl{overflow-x:hidden}
+.empty{padding:50px;text-align:center;color:var(--mute)}
+.empty b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="menubar">
+  <div class="mi" data-m="archivo">Archivo</div>
+  <div class="mi" data-m="editar">Editar</div>
+  <div class="mi" data-m="ver">Ver</div>
+  <div class="mi" data-m="analisis">Análisis</div>
+  <div class="mi" data-m="ayuda">Ayuda</div>
+  <div class="brand">Análisis modal experimental · LSCF / LSFD · v<span id="appv"></span></div>
+</div>
+<div id="toolbar">
+  <button data-a="new" title="Nuevo proyecto (Ctrl+N)"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M12 11v6M9 14h6"/></svg></button>
+  <button data-a="open" title="Abrir proyecto (Ctrl+O)"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/><path d="M3 11h18"/></svg></button>
+  <button data-a="save" title="Guardar (Ctrl+S)"><svg viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H5z"/><path d="M8 3v6h8V3"/><path d="M8 21v-7h8v7"/></svg></button>
+  <div class="sp"></div>
+  <button data-a="importUNV" title="Importar FRF o señales temporales desde UNV (Ctrl+I)"><svg viewBox="0 0 24 24"><path d="M3 17c3 0 3-10 6-10s3 10 6 10 3-6 6-6"/><path d="M12 3v6M9 6l3 3 3-3"/></svg>Importar UNV</button>
+  <div class="sp"></div>
+  <button data-a="undo" title="Deshacer (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg></button>
+  <button data-a="redo" title="Rehacer (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/></svg></button>
+  <div class="sp"></div>
+  <button data-a="newFolder" title="Nueva carpeta de medidas"><svg viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/><path d="M12 11v5M9.5 13.5h5"/></svg></button>
+  <button data-a="rename" title="Renombrar (F2)"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button>
+  <button data-a="delete" title="Eliminar (Supr)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+</div>
+<div id="main">
+  <aside id="side">
+    <div id="tree" tabindex="0"></div>
+    <div class="split splitH" id="splitH"></div>
+    <div id="props"></div>
+  </aside>
+  <div class="split" id="splitV"></div>
+  <section id="content">
+    <div id="tabs">
+      <button data-t="geo">Geometría</button>
+      <button data-t="frf" class="on">FRF</button>
+      <button data-t="stab">Estabilización</button>
+      <button data-t="modes">Modos</button>
+      <button data-t="anim">Animación</button>
+    </div>
+    <div id="pages">
+
+<!-- ============================================================ GEOMETRÍA -->
+<div class="page" id="p-geo">
+  <div class="gl">
+    <div>
+      <div class="card">
+        <h2>Componentes <span style="margin-left:auto"></span><button class="b sm" id="gCompAdd">+ Componente</button><button class="b sm" id="gCompDel">Eliminar</button></h2>
+        <div class="scroll" style="max-height:150px"><table id="gComps"><thead><tr><th>Nombre</th><th class="n">Puntos</th><th class="n">Origen (x, y, z)</th></tr></thead><tbody></tbody></table></div>
+        <div class="row" style="margin-top:8px" id="gCompEd">
+          <label class="f">Nombre<input type="text" id="gcName" style="width:120px"></label>
+          <label class="f">Origen X<input type="number" id="gcOx" step="any" style="width:70px"></label>
+          <label class="f">Y<input type="number" id="gcOy" step="any" style="width:70px"></label>
+          <label class="f">Z<input type="number" id="gcOz" step="any" style="width:70px"></label>
+          <label class="f">Color<input type="color" id="gcCol" style="width:40px;height:26px;padding:0;border:0"></label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Puntos de <span id="gPtTitle" style="color:var(--acc)">—</span><span style="margin-left:auto"></span><button class="b sm" id="gPtAdd">+ Punto</button><button class="b sm" id="gPtDel">Eliminar marcados</button></h2>
+        <div class="scroll pts" id="gPtWrap" tabindex="0" style="max-height:300px"><table id="gPts"><thead><tr><th style="width:24px"></th><th>Punto</th><th>X</th><th>Y</th><th>Z</th><th></th></tr></thead><tbody></tbody></table></div>
+        <p class="hint" style="margin:6px 0 0">Coordenadas locales del componente (global = origen + local). Pega filas <code>punto x y z</code> desde Excel con el foco en la tabla (Ctrl+V).</p>
+      </div>
+      <div class="card">
+        <h2>Generadores (sobre el componente activo)</h2>
+        <div class="row">
+          <label class="f">Rejilla n1×n2<input type="text" id="gRC" value="3x3" style="width:56px"></label>
+          <label class="f">Δ1<input type="number" id="gD1" value="0.1" step="any" style="width:60px"></label>
+          <label class="f">Δ2<input type="number" id="gD2" value="0.1" step="any" style="width:60px"></label>
+          <label class="f">Plano<select id="gPl"><option>XY</option><option>XZ</option><option>YZ</option></select></label>
+          <label class="f">Nº inicial<input type="number" id="gId0" value="1" style="width:56px"></label>
+          <label class="chk"><input type="checkbox" id="gCon" checked>Unir</label>
+          <button class="b" id="gGrid">Rejilla</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label class="f">Línea n<input type="number" id="gLn" value="4" style="width:56px"></label>
+          <label class="f">Paso<input type="number" id="gLd" value="0.1" step="any" style="width:60px"></label>
+          <label class="f">Eje<select id="gLa"><option>X</option><option selected>Y</option><option>Z</option></select></label>
+          <button class="b" id="gLine">Línea de puntos</button>
+          <button class="b" id="gFromFRF" title="Crea los componentes y puntos que aparecen en las FRF y aún no existen">Crear puntos desde FRF</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Líneas <span id="gLnCount" class="hint"></span><span style="margin-left:auto"></span><button class="b sm" id="gLnOrder" title="Une los puntos del componente activo en el orden de la tabla">Unir en orden</button><button class="b sm" id="gLnClr">Borrar del comp.</button></h2>
+        <div class="row" style="margin-bottom:6px">
+          <label class="f">Desde<input type="text" id="gLa1" list="dlPts" placeholder="COMP:PUNTO" style="width:130px"></label>
+          <label class="f">Hasta<input type="text" id="gLa2" list="dlPts" placeholder="COMP:PUNTO" style="width:130px"></label>
+          <button class="b" id="gLnAdd">Añadir</button>
+        </div>
+        <datalist id="dlPts"></datalist>
+        <div class="scroll" style="max-height:200px"><table id="gLines"><tbody></tbody></table></div>
+      </div>
+    </div>
+    <div class="card" style="position:sticky;top:0">
+      <div class="row" style="margin-bottom:8px">
+        <button class="b" data-gv="iso">Iso</button><button class="b" data-gv="xy">XY</button><button class="b" data-gv="xz">XZ</button><button class="b" data-gv="yz">YZ</button><button class="b" id="gFit">Ajustar</button>
+        <button class="b" id="gLineMode" title="Clic en un punto y luego en otro para crear una línea; encadena; Esc para terminar">✎ Crear líneas con el ratón</button>
+        <label class="chk"><input type="checkbox" id="gLbl" checked>Etiquetas</label>
+        <label class="chk"><input type="checkbox" id="gArr" checked>DOF medidos</label>
+      </div>
+      <canvas class="v3" id="gView"></canvas>
+      <p class="hint" style="margin:6px 0 0">Botón izquierdo: rotar · derecho o Mayús+arrastrar: desplazar · rueda: zoom · clic en un punto: seleccionarlo. Flechas verdes = respuestas medidas, naranja = excitación.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ FRF -->
+<div class="page on" id="p-frf">
+  <div class="card">
+    <div class="row" style="margin-bottom:8px">
+      <label class="f">Vista<select id="frfView"><option value="mp">Magnitud + fase</option><option value="ri">Real + imaginaria</option><option value="ny">Nyquist (rango visible)</option></select></label>
+      <label class="f">Magnitud<select id="frfScale"><option value="log">log</option><option value="db">dB</option><option value="lin">lineal</option></select></label>
+      <span class="hint" id="frfWhich"></span>
+      <span class="hint" style="margin-left:auto">Arrastra = zoom · rueda = zoom · doble clic = ver todo</span>
+    </div>
+    <canvas class="plot" id="pF1" height="360"></canvas>
+    <canvas class="plot" id="pF2" height="200"></canvas>
+    <canvas class="plot" id="pF3" height="120"></canvas>
+    <div class="legend" id="legF"></div>
+  </div>
+</div>
+
+<!-- ============================================================ ESTABILIZACIÓN -->
+<div class="page" id="p-stab">
+  <div id="stabWarn"></div>
+  <div class="card">
+    <h2>LSCF — diagrama de estabilización <span class="hint" id="stabUse" style="text-transform:none;letter-spacing:0;font-weight:400"></span></h2>
+    <div class="row">
+      <label class="f">f mín (Hz)<input type="number" id="sF1" value="0" step="any"></label>
+      <label class="f">f máx (Hz)<input type="number" id="sF2" value="1000" step="any"></label>
+      <label class="f">Orden máx.<input type="number" id="sN" value="60" min="4" max="160"></label>
+      <label class="f">ζ máx (%)<input type="number" id="sZ" value="15" step="any"></label>
+      <label class="f">Tol. f (%)<input type="number" id="sTf" value="1" step="any"></label>
+      <label class="f">Tol. ζ (%)<input type="number" id="sTz" value="5" step="any"></label>
+      <button class="b" id="bandFromView" title="Usa el rango de frecuencias visible en el gráfico">Banda = vista</button>
+      <button class="b p" id="runLSCF">Calcular estabilización</button>
+      <span class="hint" id="lscfInfo"></span>
+    </div>
+  </div>
+  <div class="card">
+    <canvas class="plot" id="pS" height="470"></canvas>
+    <div class="legend">
+      <span><i style="background:var(--acc)"></i>s · estable f y ζ</span>
+      <span><i style="background:#d39b2a"></i>f · estable en frecuencia</span>
+      <span><i style="background:#8a7fd0"></i>d · estable en amortiguamiento</span>
+      <span><i style="background:#b9bfbb"></i>o · nuevo / inestable</span>
+      <span><i style="background:var(--acc2)"></i>polo seleccionado</span>
+      <span class="hint" style="margin-left:auto">Clic sobre un polo = seleccionar / quitar · arrastrar = zoom</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Polos seleccionados</h2>
+    <div class="row" style="margin-bottom:8px">
+      <label class="f">Autoseleccionar: estable en los últimos<input type="number" id="autoK" value="5" min="1"></label>
+      <span class="hint">órdenes</span>
+      <button class="b" id="autoSel">Autoseleccionar</button>
+      <button class="b" id="clrSel">Vaciar</button>
+      <span style="margin-left:auto"></span>
+      <button class="b p" id="goLSFD">Calcular modos (LSFD) →</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</div>
+
+<!-- ============================================================ MODOS -->
+<div class="page" id="p-modes">
+  <div id="modesWarn"></div>
+  <div class="card">
+    <h2>Estimación de residuos (LSFD)</h2>
+    <div class="row">
+      <label class="f">Tipo de FRF<select id="frfKind"><option value="2">Acelerancia (a/F)</option><option value="1">Movilidad (v/F)</option><option value="0">Receptancia (x/F)</option></select></label>
+      <label class="f">Factor unidad respuesta → SI<input type="number" id="unitFac" value="9.80665" step="any" style="width:100px"></label>
+      <label class="chk"><input type="checkbox" id="rLow" checked>Residuo inferior</label>
+      <label class="chk"><input type="checkbox" id="rUp" checked>Residuo superior</label>
+      <button class="b p" id="runLSFD">Recalcular</button>
+      <span class="hint" id="dpInfo"></span>
+    </div>
+  </div>
+  <div class="g2 mres">
+    <div class="card">
+      <h2>Tabla de modos</h2>
+      <div class="scroll" style="max-height:380px"><table id="tblM"><thead><tr><th>#</th><th class="n">f (Hz)</th><th class="n">ζ (%)</th><th class="n">MPC</th><th class="n" title="Masa modal con la forma normalizada a 1 en el punto de excitación">Masa modal</th><th class="n">Q</th></tr></thead><tbody></tbody></table></div>
+      <p class="hint">Doble clic en un modo → animación. MPC ≈ 1: modo real. Masa negativa (⚠): polo sospechoso.</p>
+    </div>
+    <div class="card"><h2>AutoMAC</h2><canvas id="pMAC" height="380" style="width:100%;display:block"></canvas></div>
+  </div>
+  <div class="card mres">
+    <h2>Medida vs síntesis</h2>
+    <div class="row" style="margin-bottom:6px"><label class="f">FRF<select id="synSel"></select></label><span class="hint" id="fracInfo"></span></div>
+    <canvas class="plot" id="pSyn" height="320"></canvas>
+    <canvas class="plot" id="pSyn2" height="160"></canvas>
+  </div>
+  <div class="card mres"><h2>Formas modales (normalizadas)</h2><div class="scroll" style="max-height:420px"><table id="tblS"></table></div></div>
+</div>
+
+<!-- ============================================================ ANIMACIÓN -->
+<div class="page" id="p-anim">
+  <div class="gl2">
+    <div class="card"><canvas class="v3" id="aView"></canvas></div>
+    <div class="card">
+      <h2>Animación</h2>
+      <label class="f">Modo<select id="aMode" size="12" style="width:100%;font-size:12px"></select></label>
+      <div style="display:grid;gap:8px;margin-top:10px">
+        <label class="f">Amplitud<input type="range" id="aAmp" min="0" max="100" value="35"></label>
+        <label class="f">Velocidad<input type="range" id="aSpd" min="1" max="100" value="30"></label>
+        <label class="chk"><input type="checkbox" id="aPlay" checked>Animar</label>
+        <label class="chk"><input type="checkbox" id="aUnd" checked>Mostrar indeformada</label>
+        <label class="chk"><input type="checkbox" id="aLbl">Etiquetas de punto</label>
+        <label class="chk"><input type="checkbox" id="aInterp" checked>Interpolar puntos sin medida (por líneas)</label>
+        <div class="row"><button class="b" data-av="iso">Iso</button><button class="b" data-av="xy">XY</button><button class="b" data-av="xz">XZ</button><button class="b" data-av="yz">YZ</button><button class="b" id="aFit">Ajustar</button></div>
+      </div>
+      <p class="hint">Los desplazamientos se asignan por el DOF de respuesta de cada FRF (COMPONENTE:PUNTO:±DIR). Si renombras una FRF, la animación se actualiza al instante.</p>
+    </div>
+  </div>
+</div>
+    </div>
+  </section>
+</div>
+<div id="status"><span id="stMsg">Listo</span><span id="stCount"></span><span class="r" id="stFile"></span><span id="offst" style="font-size:11px;opacity:.85"></span></div>
+
+<div id="dlgWrap"><div id="dlg"><div class="t"></div><div class="c"></div><div class="bt"></div></div></div>
+<div id="impWrap"><div class="impBox">
+  <div class="ih">Procesado de impactos — señales temporales → FRF<span class="hint" style="font-weight:400">Clic en una marca del registro de fuerza para aceptar / descartar ese impacto</span><span style="margin-left:auto"></span><button class="b" id="iCancel">Cancelar (Esc)</button></div>
+  <div class="ib">
+    <div class="ibl">
+      <h4>Ficheros</h4>
+      <table><thead><tr><th>Fichero</th><th class="n">fs (Hz)</th><th class="n">Duración</th><th class="n">Imp.</th></tr></thead><tbody id="iFiles"></tbody></table>
+      <h4>Canales · <span id="iChTitle" style="text-transform:none;letter-spacing:0"></span></h4>
+      <table><thead><tr><th title="Referencia (fuerza)">Ref</th><th title="Respuesta">Resp</th><th>Canal</th><th>Ud.</th><th>Nodo</th></tr></thead><tbody id="iChans"></tbody></table>
+      <h4>Disparo (trigger)</h4>
+      <div class="ig">
+        <span>Modo</span><select id="i_trigMode"><option value="pct">% del máximo</option><option value="abs">Nivel absoluto</option></select>
+        <span>Nivel</span><span><input type="number" id="i_trig" step="any"> <span class="hint" id="iTrigU"></span></span>
+        <span>Pendiente</span><select id="i_slope"><option value="+">+ (positiva)</option><option value="-">− (negativa)</option></select>
+        <span>Pretrigger (% bloque)</span><input type="number" id="i_pre" step="any" min="0" max="50">
+        <span title="Si tras el pulso principal aparece otro pico mayor que este % se marca como doble impacto">Doble impacto (%)</span><input type="number" id="i_dh" step="any">
+      </div>
+      <h4>Bloque</h4>
+      <div class="ig"><span>Nº de líneas</span><select id="iLines"></select><span></span><span class="hint" id="iInfo"></span></div>
+      <h4>Ventanas</h4>
+      <div class="ig">
+        <span>Fuerza (% bloque)</span><span><input type="number" id="i_fw" step="any" min="0.1"> <span class="hint" id="iFwMs"></span></span>
+        <span>Exponencial</span><label class="chk"><input type="checkbox" id="i_expOn">sobre la respuesta</label>
+        <span>Valor final (%)</span><input type="number" id="i_expEnd" step="any" min="0.01" max="99">
+        <span></span><label class="chk"><input type="checkbox" id="i_expF">aplicar también a la fuerza</label>
+        <span></span><label class="chk"><input type="checkbox" id="i_offset">quitar offset (media del pretrigger)</label>
+      </div>
+      <h4>Estimador</h4>
+      <div class="ig"><span>Estimador</span><select id="i_est"><option value="H1">H1 (ruido en la salida)</option><option value="H2">H2 (ruido en la entrada)</option><option value="Hv">Hv (media geométrica)</option></select></div>
+      <h4>Destino</h4>
+      <div class="ig">
+        <span>Componente</span><input type="text" id="i_comp" list="dlComp2"><datalist id="dlComp2"></datalist>
+        <span>Carpeta</span><select id="i_fsel"></select>
+        <span>Crear puntos</span><label class="chk"><input type="checkbox" id="i_mk">crear en geometría los que falten</label>
+      </div>
+      <p class="hint">Las señales temporales no se guardan en el proyecto: sólo las FRF y su coherencia. La ventana exponencial queda registrada y el amortiguamiento de los modos se corrige automáticamente.</p>
+    </div>
+    <div class="ibr">
+      <div class="row" style="margin-bottom:4px"><span class="hint">Registro de fuerza completo (arrastra = zoom, doble clic = todo)</span><span style="margin-left:auto"></span><button class="b sm" id="iAll">Aceptar todos</button><button class="b sm" id="iOk">Sólo los correctos</button></div>
+      <canvas class="plot" id="pI1" height="190"></canvas>
+      <div class="row" style="margin:8px 0 4px"><label class="f">Impacto<select id="iSel"></select></label><label class="f">Respuesta para la vista previa<select id="iPrev"></select></label><span class="hint" id="iAvg"></span></div>
+      <canvas class="plot" id="pI2" height="190"></canvas>
+      <canvas class="plot" id="pI3" height="220" style="margin-top:8px"></canvas>
+      <canvas class="plot" id="pI4" height="120"></canvas>
+    </div>
+  </div>
+  <div class="if"><span id="iSum" class="hint"></span><span style="margin-left:auto"></span><button class="b p" id="iGo">Generar FRF →</button></div>
+</div></div>
+<div class="drophint" id="dropHint">Suelta los ficheros .unv o .modal</div>
+<input type="file" id="fileUNV" multiple accept=".unv,.uff,.txt" hidden>
+<input type="file" id="fileProj" accept=".modal,.json" hidden>
+<input type="file" id="fileGeo" accept=".json,.unv,.uff,.geo" hidden>
+
+<script>
+// ============================================================================
+//  NÚCLEO DE CÁLCULO — parser UNV (58 / 58b / 15 / 2411 / 82), LSCF, LSFD
+// ============================================================================
+const MA = (() => {
+'use strict';
+
+// ------------------------------------------------------------ complejos mínimos
+const cdiv = (ar, ai, br, bi) => { const d = br*br + bi*bi; return [(ar*br + ai*bi)/d, (ai*br - ar*bi)/d]; };
+
+// ------------------------------------------------------------ UNV
+const DIRS = {0:'S',1:'+X',2:'+Y',3:'+Z',4:'+RX',5:'+RY',6:'+RZ','-1':'-X','-2':'-Y','-3':'-Z','-4':'-RX','-5':'-RY','-6':'-RZ'};
+const NUMRE = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eEdD][-+]?\d+)?/g;
+const num = s => parseFloat(String(s).replace(/[dD]/, 'e'));
+const int = s => { const v = parseInt(String(s).trim(), 10); return isNaN(v) ? 0 : v; };
+
+function parseUNV(buffer, fileName) {
+  const bytes = new Uint8Array(buffer);
+  // latin1: 1 carácter = 1 byte, así los índices del texto son offsets binarios
+  let text = '';
+  const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH) text += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  const out = { frfs: [], nodes: [], lines: [], skipped: {} };
+  let pos = 0;
+  const N = text.length;
+  function readLine() {
+    if (pos >= N) return null;
+    let e = text.indexOf('\n', pos);
+    if (e < 0) e = N;
+    let s = text.substring(pos, e);
+    if (s.endsWith('\r')) s = s.slice(0, -1);
+    pos = e + 1;
+    return s;
+  }
+  const isDelim = s => s !== null && s.trim() === '-1' && s.length <= 8;
+  function skipToDelim() { let l; while ((l = readLine()) !== null) if (isDelim(l)) return; }
+
+  let line;
+  while ((line = readLine()) !== null) {
+    if (!isDelim(line)) continue;
+    const hdr = readLine();
+    if (hdr === null) break;
+    const tok = hdr.trim().split(/\s+/);
+    const id = tok[0];
+    try {
+      if (id === '58' || id === '58b') parse58(id === '58b', tok);
+      else if (id === '15') parse15();
+      else if (id === '2411') parse2411();
+      else if (id === '82') parse82();
+      else { out.skipped[id] = (out.skipped[id] || 0) + 1; skipToDelim(); }
+    } catch (err) {
+      console.warn('Error en dataset ' + id, err);
+      out.skipped[id + ' (error)'] = (out.skipped[id + ' (error)'] || 0) + 1;
+      skipToDelim();
+    }
+  }
+  return out;
+
+  function parse58(binary, tok) {
+    let bo = 1, nbytes = 0;
+    if (binary) { bo = int(tok[1]); nbytes = int(tok[4]); }
+    const r = [];
+    for (let i = 0; i < 11; i++) r.push(readLine() || '');
+    const r6 = r[5].padEnd(80, ' ');
+    const fType = int(r6.substring(0, 5));
+    const respName = r6.substring(31, 41).trim(), respNode = int(r6.substring(41, 51)), respDir = int(r6.substring(51, 55));
+    const refName = r6.substring(56, 66).trim(), refNode = int(r6.substring(66, 76)), refDir = int(r6.substring(76, 80));
+    const t7 = r[6].trim().split(/\s+/);
+    const odt = int(t7[0]), np = int(t7[1]), even = int(t7[2]), x0 = num(t7[3]), dx = num(t7[4]);
+    const axis = s => { s = s.padEnd(80, ' '); return { spec: int(s.substring(0, 10)), label: s.substring(26, 46).trim(), unit: s.substring(47, 67).trim() }; };
+    const ax = axis(r[7]), ay = axis(r[8]), ad = axis(r[9]);
+    const cplx = (odt === 5 || odt === 6), dbl = (odt === 4 || odt === 6);
+    const per = (cplx ? 2 : 1) + (even ? 0 : 1);
+    const ntot = np * per;
+    let vals;
+    if (binary) {
+      const dv = new DataView(buffer, pos, nbytes);
+      const le = bo === 1, sz = dbl ? 8 : 4;
+      vals = new Float64Array(ntot);
+      for (let i = 0; i < ntot; i++) vals[i] = dbl ? dv.getFloat64(i*sz, le) : dv.getFloat32(i*sz, le);
+      pos += nbytes;
+      skipToDelim();
+    } else {
+      vals = new Float64Array(ntot);
+      let k = 0, l;
+      while ((l = readLine()) !== null && !isDelim(l)) {
+        const m = l.match(NUMRE);
+        if (m) for (const s of m) if (k < ntot) vals[k++] = num(s);
+      }
+    }
+    const f = new Float64Array(np), re = new Float64Array(np), im = new Float64Array(np);
+    for (let i = 0; i < np; i++) {
+      let j = i * per;
+      f[i] = even ? x0 + i * dx : vals[j++];
+      re[i] = vals[j++];
+      im[i] = cplx ? vals[j] : 0;
+    }
+    const typeNames = {0:'General',1:'Tiempo',2:'Autoespectro',3:'Espectro cruzado',4:'FRF',5:'Transmisibilidad',6:'Coherencia',7:'Autocorrelación',8:'Correlación cruzada',9:'PSD',10:'ESD',11:'PDF',12:'Espectro',13:'Coherencia múltiple',14:'Sin uso',15:'Lineal'};
+    out.frfs.push({
+      file: fileName, id1: r[0].trim(), id2: r[1].trim(), date: r[2].trim(), id4: r[3].trim(),
+      fType, typeName: typeNames[fType] || ('Tipo ' + fType), complex: cplx,
+      respName, respNode, respDir, refName, refNode, refDir,
+      f, re, im, n: np, df: even ? dx : (np > 1 ? f[1] - f[0] : 0),
+      xUnit: ax.unit, yUnit: ay.unit, yLabel: ay.label, ySpec: ay.spec, dUnit: ad.unit, dSpec: ad.spec,
+      label: respNode + ':' + (DIRS[respDir] || respDir) + ' / ' + refNode + ':' + (DIRS[refDir] || refDir)
+    });
+  }
+  function parse15() {
+    let l;
+    while ((l = readLine()) !== null && !isDelim(l)) {
+      const m = l.match(NUMRE);
+      if (m && m.length >= 7) out.nodes.push({ id: int(m[0]), x: num(m[4]), y: num(m[5]), z: num(m[6]) });
+    }
+  }
+  function parse2411() {
+    let l;
+    while ((l = readLine()) !== null && !isDelim(l)) {
+      const a = l.trim().split(/\s+/);
+      const l2 = readLine();
+      if (l2 === null || isDelim(l2)) break;
+      const b = l2.match(NUMRE);
+      out.nodes.push({ id: int(a[0]), x: num(b[0]), y: num(b[1]), z: num(b[2]) });
+    }
+  }
+  function parse82() {
+    let l;
+    while ((l = readLine()) !== null && !isDelim(l)) {
+      const a = l.trim().split(/\s+/);
+      const nn = int(a[1]);
+      readLine(); // descripción
+      const ids = [];
+      while (ids.length < nn) {
+        const l3 = readLine();
+        if (l3 === null || isDelim(l3)) { pos -= 0; break; }
+        l3.trim().split(/\s+/).forEach(s => { if (s !== '') ids.push(int(s)); });
+      }
+      for (let i = 1; i < ids.length; i++) if (ids[i] && ids[i-1]) out.lines.push([ids[i-1], ids[i]]);
+    }
+  }
+}
+
+// ------------------------------------------------------------ álgebra lineal
+// Resolver A x = b (A n×n, densa) con pivotaje parcial. A en array de arrays (se copia)
+function solve(A, b) {
+  const n = b.length, M = A.map(r => Float64Array.from(r)), x = Float64Array.from(b);
+  for (let k = 0; k < n; k++) {
+    let p = k, mx = Math.abs(M[k][k]);
+    for (let i = k+1; i < n; i++) if (Math.abs(M[i][k]) > mx) { mx = Math.abs(M[i][k]); p = i; }
+    if (p !== k) { [M[k], M[p]] = [M[p], M[k]]; [x[k], x[p]] = [x[p], x[k]]; }
+    const piv = M[k][k] || 1e-300;
+    for (let i = k+1; i < n; i++) {
+      const f = M[i][k] / piv; if (!f) continue;
+      const Mi = M[i], Mk = M[k];
+      for (let j = k; j < n; j++) Mi[j] -= f * Mk[j];
+      x[i] -= f * x[k];
+    }
+  }
+  for (let k = n-1; k >= 0; k--) { let s = x[k]; for (let j = k+1; j < n; j++) s -= M[k][j]*x[j]; x[k] = s / (M[k][k] || 1e-300); }
+  return x;
+}
+// Inversa vía resolución columna a columna (matrices pequeñas)
+function solveMulti(A, B) { // B: n×m (array de arrays) -> X n×m
+  const n = A.length, m = B[0].length, X = Array.from({length:n}, () => new Float64Array(m));
+  // LU una vez
+  const M = A.map(r => Float64Array.from(r)), P = [...Array(n).keys()];
+  for (let k = 0; k < n; k++) {
+    let p = k, mx = Math.abs(M[k][k]);
+    for (let i = k+1; i < n; i++) if (Math.abs(M[i][k]) > mx) { mx = Math.abs(M[i][k]); p = i; }
+    if (p !== k) { [M[k], M[p]] = [M[p], M[k]]; [P[k], P[p]] = [P[p], P[k]]; }
+    const piv = M[k][k] || 1e-300;
+    for (let i = k+1; i < n; i++) { const f = (M[i][k] /= piv); if (f) for (let j = k+1; j < n; j++) M[i][j] -= f*M[k][j]; }
+  }
+  for (let c = 0; c < m; c++) {
+    const y = new Float64Array(n);
+    for (let i = 0; i < n; i++) { let s = B[P[i]][c]; for (let j = 0; j < i; j++) s -= M[i][j]*y[j]; y[i] = s; }
+    for (let i = n-1; i >= 0; i--) { let s = y[i]; for (let j = i+1; j < n; j++) s -= M[i][j]*X[j][c]; X[i][c] = s / (M[i][i] || 1e-300); }
+  }
+  return X;
+}
+// Mínimos cuadrados por Householder QR. A: filas (Float64Array) m×n, b: m. Devuelve x(n)
+function lstsq(A, b) {
+  const m = A.length, n = A[0].length;
+  // escalado de columnas
+  const sc = new Float64Array(n);
+  for (let j = 0; j < n; j++) { let s = 0; for (let i = 0; i < m; i++) s += A[i][j]*A[i][j]; sc[j] = Math.sqrt(s) || 1; }
+  const Q = Array.from({length:n}, () => new Float64Array(m)); // almacenamos por columnas
+  for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) Q[j][i] = A[i][j] / sc[j];
+  const y = Float64Array.from(b);
+  const R = Array.from({length:n}, () => new Float64Array(n));
+  for (let k = 0; k < n; k++) {
+    const v = Q[k];
+    let nrm = 0; for (let i = k; i < m; i++) nrm += v[i]*v[i]; nrm = Math.sqrt(nrm);
+    const alpha = v[k] > 0 ? -nrm : nrm;
+    v[k] -= alpha;
+    let vn = 0; for (let i = k; i < m; i++) vn += v[i]*v[i];
+    if (vn > 0) {
+      for (let j = k+1; j < n; j++) { const c = Q[j]; let s = 0; for (let i = k; i < m; i++) s += v[i]*c[i]; s = 2*s/vn; for (let i = k; i < m; i++) c[i] -= s*v[i]; }
+      let s = 0; for (let i = k; i < m; i++) s += v[i]*y[i]; s = 2*s/vn; for (let i = k; i < m; i++) y[i] -= s*v[i];
+    }
+    R[k][k] = alpha;
+    for (let j = k+1; j < n; j++) R[k][j] = Q[j][k];
+  }
+  const x = new Float64Array(n);
+  for (let i = n-1; i >= 0; i--) { let s = y[i]; for (let j = i+1; j < n; j++) s -= R[i][j]*x[j]; x[i] = Math.abs(R[i][i]) > 1e-300 ? s / R[i][i] : 0; }
+  for (let j = 0; j < n; j++) x[j] /= sc[j];
+  return x;
+}
+
+// Autovalores de matriz real no simétrica (balanceo + Hessenberg + QR de Francis, tipo EISPACK hqr)
+function eigReal(Ain) {
+  const n = Ain.length, a = Ain.map(r => Float64Array.from(r));
+  // balanceo
+  const RADIX = 2, sqrdx = 4; let last = 0;
+  while (last === 0) {
+    last = 1;
+    for (let i = 0; i < n; i++) {
+      let r = 0, c = 0;
+      for (let j = 0; j < n; j++) if (j !== i) { c += Math.abs(a[j][i]); r += Math.abs(a[i][j]); }
+      if (c && r) {
+        let g = r / RADIX, f = 1, s = c + r;
+        while (c < g) { f *= RADIX; c *= sqrdx; }
+        g = r * RADIX;
+        while (c > g) { f /= RADIX; c /= sqrdx; }
+        if ((c + r) / f < 0.95 * s) { last = 0; g = 1/f; for (let j = 0; j < n; j++) a[i][j] *= g; for (let j = 0; j < n; j++) a[j][i] *= f; }
+      }
+    }
+  }
+  // reducción a Hessenberg (eliminación)
+  for (let m = 1; m < n-1; m++) {
+    let x = 0, i = m;
+    for (let j = m; j < n; j++) if (Math.abs(a[j][m-1]) > Math.abs(x)) { x = a[j][m-1]; i = j; }
+    if (i !== m) { for (let j = m-1; j < n; j++) [a[i][j], a[m][j]] = [a[m][j], a[i][j]]; for (let j = 0; j < n; j++) [a[j][i], a[j][m]] = [a[j][m], a[j][i]]; }
+    if (x) for (i = m+1; i < n; i++) { let y = a[i][m-1]; if (y) { y /= x; a[i][m-1] = y; for (let j = m; j < n; j++) a[i][j] -= y*a[m][j]; for (let j = 0; j < n; j++) a[j][m] += y*a[j][i]; } }
+  }
+  for (let i = 2; i < n; i++) for (let j = 0; j < i-1; j++) a[i][j] = 0;
+  // hqr
+  const wr = new Float64Array(n), wi = new Float64Array(n);
+  let nn, m, l, k, j, its, i, mmin, z = 0, y, x, w, v, u, t, s, r = 0, q = 0, p = 0, anorm = 0;
+  for (i = 0; i < n; i++) for (j = Math.max(i-1, 0); j < n; j++) anorm += Math.abs(a[i][j]);
+  nn = n-1; t = 0;
+  while (nn >= 0) {
+    its = 0;
+    do {
+      for (l = nn; l >= 1; l--) { s = Math.abs(a[l-1][l-1]) + Math.abs(a[l][l]); if (s === 0) s = anorm; if (Math.abs(a[l][l-1]) + s === s) { a[l][l-1] = 0; break; } }
+      x = a[nn][nn];
+      if (l === nn) { wr[nn] = x + t; wi[nn--] = 0; }
+      else {
+        y = a[nn-1][nn-1]; w = a[nn][nn-1]*a[nn-1][nn];
+        if (l === nn-1) {
+          p = 0.5*(y - x); q = p*p + w; z = Math.sqrt(Math.abs(q)); x += t;
+          if (q >= 0) { z = p + (p >= 0 ? Math.abs(z) : -Math.abs(z)); wr[nn-1] = wr[nn] = x + z; if (z) wr[nn] = x - w/z; wi[nn-1] = wi[nn] = 0; }
+          else { wr[nn-1] = wr[nn] = x + p; wi[nn-1] = -(wi[nn] = z); }
+          nn -= 2;
+        } else {
+          if (its === 60) throw new Error('hqr: demasiadas iteraciones');
+          if (its === 10 || its === 20) { t += x; for (i = 0; i <= nn; i++) a[i][i] -= x; s = Math.abs(a[nn][nn-1]) + Math.abs(a[nn-1][nn-2]); y = x = 0.75*s; w = -0.4375*s*s; }
+          ++its;
+          for (m = nn-2; m >= l; m--) {
+            z = a[m][m]; r = x - z; s = y - z;
+            p = (r*s - w)/a[m+1][m] + a[m][m+1]; q = a[m+1][m+1] - z - r - s; r = a[m+2][m+1];
+            s = Math.abs(p) + Math.abs(q) + Math.abs(r); p /= s; q /= s; r /= s;
+            if (m === l) break;
+            u = Math.abs(a[m][m-1])*(Math.abs(q) + Math.abs(r));
+            v = Math.abs(p)*(Math.abs(a[m-1][m-1]) + Math.abs(z) + Math.abs(a[m+1][m+1]));
+            if (u + v === v) break;
+          }
+          for (i = m; i < nn-1; i++) { a[i+2][i] = 0; if (i !== m) a[i+2][i-1] = 0; }
+          for (k = m; k < nn; k++) {
+            if (k !== m) { p = a[k][k-1]; q = a[k+1][k-1]; r = 0; if (k + 1 !== nn) r = a[k+2][k-1]; if ((x = Math.abs(p) + Math.abs(q) + Math.abs(r)) !== 0) { p /= x; q /= x; r /= x; } }
+            const sq = Math.sqrt(p*p + q*q + r*r);
+            if ((s = (p >= 0 ? sq : -sq)) !== 0) {
+              if (k === m) { if (l !== m) a[k][k-1] = -a[k][k-1]; } else a[k][k-1] = -s*x;
+              p += s; x = p/s; y = q/s; z = r/s; q /= p; r /= p;
+              for (j = k; j <= nn; j++) { p = a[k][j] + q*a[k+1][j]; if (k + 1 !== nn) { p += r*a[k+2][j]; a[k+2][j] -= p*z; } a[k+1][j] -= p*y; a[k][j] -= p*x; }
+              mmin = nn < k+3 ? nn : k+3;
+              for (i = l; i <= mmin; i++) { p = x*a[i][k] + y*a[i][k+1]; if (k + 1 !== nn) { p += z*a[i][k+2]; a[i][k+2] -= p*r; } a[i][k+1] -= p*q; a[i][k] -= p; }
+            }
+          }
+        }
+      }
+    } while (l < nn-1);
+  }
+  return { re: wr, im: wi };
+}
+// Raíces de polinomio real c[0] + c[1] z + ... + c[n] z^n (c[n] != 0)
+function polyRoots(c) {
+  const n = c.length - 1;
+  if (n < 1) return { re: [], im: [] };
+  const C = Array.from({length:n}, () => new Float64Array(n));
+  for (let j = 0; j < n; j++) C[0][j] = -c[n-1-j] / c[n];
+  for (let i = 1; i < n; i++) C[i][i-1] = 1;
+  return eigReal(C);
+}
+
+// ------------------------------------------------------------ LSCF (dominio z, denominador común)
+// frfs: array de {re, im} (mismo eje de frecuencias f), idx: índices de la banda
+// devuelve por orden n: lista de polos {f, z(amort), lr, li}
+function lscf(f, Hs, i0, i1, maxOrder, opts = {}) {
+  const fmin = opts.fmin ?? 0, fmax = opts.fmax ?? Infinity, zmax = opts.zetaMax ?? 0.2;
+  const fhi = f[i1];
+  const dt = 1 / (2 * fhi);
+  const N = maxOrder, D = 2*N + 1;
+  const nf = i1 - i0 + 1;
+  const th = new Float64Array(nf);
+  for (let k = 0; k < nf; k++) th[k] = 2*Math.PI*f[i0+k]*dt;
+  // r_d (d = 0..N) — sólo parte real necesaria (cos)
+  const rc = new Float64Array(N+1);
+  for (let d = 0; d <= N; d++) { let s = 0; for (let k = 0; k < nf; k++) s += Math.cos(th[k]*d); rc[d] = s; }
+  // por salida: sR[d] = Re Σ H e^{jθd}, d=-N..N ; tc[d] = Σ |H|² cos(θd)
+  const outs = Hs.map(H => {
+    let rms = 0; for (let k = 0; k < nf; k++) { const a = H.re[i0+k], b = H.im[i0+k]; rms += a*a + b*b; }
+    rms = Math.sqrt(rms / nf) || 1;
+    const sR = new Float64Array(D), tc = new Float64Array(N+1);
+    for (let d = -N; d <= N; d++) {
+      let s = 0, t = 0;
+      for (let k = 0; k < nf; k++) {
+        const a = H.re[i0+k]/rms, b = H.im[i0+k]/rms, c = Math.cos(th[k]*d), sn = Math.sin(th[k]*d);
+        s += a*c - b*sn;
+        if (d >= 0) t += (a*a + b*b)*c;
+      }
+      sR[d+N] = s; if (d >= 0) tc[d] = t;
+    }
+    return { sR, tc };
+  });
+  const result = [];
+  for (let n = 1; n <= N; n++) {
+    const p = n + 1;
+    const R = Array.from({length:p}, (_, j) => Float64Array.from({length:p}, (_, l) => rc[Math.abs(l-j)]));
+    const M = Array.from({length:p}, () => new Float64Array(p));
+    for (const o of outs) {
+      const S = Array.from({length:p}, (_, j) => Float64Array.from({length:p}, (_, l) => -o.sR[l-j+N]));
+      const RiS = solveMulti(R, S);
+      for (let j = 0; j < p; j++) for (let l = 0; l < p; l++) {
+        let s = 0; for (let q = 0; q < p; q++) s += S[q][j]*RiS[q][l];
+        M[j][l] += o.tc[Math.abs(l-j)] - s;
+      }
+    }
+    // M α = 0, α_n = 1
+    const A = [], b = new Float64Array(n);
+    for (let j = 0; j < n; j++) { A.push(M[j].slice(0, n)); b[j] = -M[j][n]; }
+    const al = solve(A, b);
+    const coef = [...al, 1];
+    let rts;
+    try { rts = polyRoots(coef); } catch (e) { result.push({ order: n, poles: [] }); continue; }
+    const poles = [];
+    for (let i = 0; i < rts.re.length; i++) {
+      const zr = rts.re[i], zi = rts.im[i];
+      const mag = Math.hypot(zr, zi), ang = Math.atan2(zi, zr);
+      const lr = Math.log(mag)/dt, li = ang/dt;
+      if (li <= 0) continue;
+      const wn = Math.hypot(lr, li), zeta = -lr/wn, fn = wn/(2*Math.PI);
+      if (zeta <= 0 || zeta > zmax) continue;
+      if (fn < fmin || fn > fmax) continue;
+      poles.push({ f: fn, zeta, lr, li });
+    }
+    poles.sort((a, b) => a.f - b.f);
+    result.push({ order: n, poles });
+  }
+  // estabilidad respecto al orden anterior
+  for (let k = 1; k < result.length; k++) {
+    const prev = result[k-1].poles;
+    for (const pl of result[k].poles) {
+      let best = null, bd = Infinity;
+      for (const q of prev) { const d = Math.abs(q.f - pl.f); if (d < bd) { bd = d; best = q; } }
+      pl.stab = 'o';
+      if (best) {
+        const df = bd / pl.f, dz = Math.abs(best.zeta - pl.zeta) / pl.zeta;
+        const tf = opts.tolF ?? 0.01, tz = opts.tolZ ?? 0.05;
+        if (df < tf && dz < tz) pl.stab = 's';
+        else if (df < tf) pl.stab = 'f';
+        else if (dz < tz) pl.stab = 'd';
+      }
+    }
+  }
+  if (result.length) result[0].poles.forEach(p => p.stab = 'o');
+  return result;
+}
+
+// ------------------------------------------------------------ LSFD
+// poles: [{lr, li}], p: potencia de (jω) del tipo de FRF (0 desp., 1 vel., 2 acel.)
+// residuals: {lower:bool, upper:bool}
+function lsfd(f, Hs, i0, i1, poles, p, residuals = { lower: true, upper: true }) {
+  const nf = i1 - i0 + 1, m = poles.length;
+  const nc = 2*m + (residuals.lower ? 1 : 0) + (residuals.upper ? 1 : 0);
+  // base (común a todas las salidas)
+  const base = []; // filas 2*nf, columnas nc
+  const colRe = Array.from({length:nc}, () => new Float64Array(nf)), colIm = Array.from({length:nc}, () => new Float64Array(nf));
+  for (let k = 0; k < nf; k++) {
+    const w = 2*Math.PI*f[i0+k];
+    // (jω)^p
+    let jr = 1, ji = 0; for (let q = 0; q < p; q++) { const t = -ji*w; ji = jr*w; jr = t; }
+    let c = 0;
+    for (const pl of poles) {
+      // A = 1/(jω - λ), B = 1/(jω - λ*)
+      const [Ar, Ai] = cdiv(1, 0, -pl.lr, w - pl.li);
+      const [Br, Bi] = cdiv(1, 0, -pl.lr, w + pl.li);
+      // u*(A+B) + v*j(A-B), todo × (jω)^p
+      const Sr = Ar + Br, Si = Ai + Bi;
+      const Dr = -(Ai - Bi), Di = Ar - Br;
+      colRe[c][k] = Sr*jr - Si*ji; colIm[c][k] = Sr*ji + Si*jr; c++;
+      colRe[c][k] = Dr*jr - Di*ji; colIm[c][k] = Dr*ji + Di*jr; c++;
+    }
+    if (residuals.lower) { // 1/(jω)^2 * (jω)^p
+      let er, ei; if (w === 0) { er = 0; ei = 0; } else { [er, ei] = cdiv(jr, ji, -w*w, 0); }
+      colRe[c][k] = er; colIm[c][k] = ei; c++;
+    }
+    if (residuals.upper) { colRe[c][k] = jr; colIm[c][k] = ji; c++; }
+  }
+  const A = [];
+  for (let k = 0; k < nf; k++) { const r1 = new Float64Array(nc), r2 = new Float64Array(nc); for (let c = 0; c < nc; c++) { r1[c] = colRe[c][k]; r2[c] = colIm[c][k]; } A.push(r1); A.push(r2); }
+  const res = Hs.map(H => {
+    const b = new Float64Array(2*nf);
+    for (let k = 0; k < nf; k++) { b[2*k] = H.re[i0+k]; b[2*k+1] = H.im[i0+k]; }
+    const x = lstsq(A, b);
+    const R = []; for (let r = 0; r < m; r++) R.push([x[2*r], x[2*r+1]]);
+    let c = 2*m; const LR = residuals.lower ? x[c++] : 0, UR = residuals.upper ? x[c++] : 0;
+    // síntesis en banda
+    const sr = new Float64Array(nf), si = new Float64Array(nf);
+    for (let k = 0; k < nf; k++) { let a = 0, bb = 0; for (let q = 0; q < nc; q++) { a += colRe[q][k]*x[q]; bb += colIm[q][k]*x[q]; } sr[k] = a; si[k] = bb; }
+    // correlación (FRAC)
+    let num_r = 0, num_i = 0, d1 = 0, d2 = 0;
+    for (let k = 0; k < nf; k++) { const hr = H.re[i0+k], hi = H.im[i0+k]; num_r += hr*sr[k] + hi*si[k]; num_i += hi*sr[k] - hr*si[k]; d1 += hr*hr + hi*hi; d2 += sr[k]*sr[k] + si[k]*si[k]; }
+    const frac = (num_r*num_r + num_i*num_i) / (d1*d2 || 1);
+    return { R, LR, UR, synth: { re: sr, im: si }, frac };
+  });
+  return res;
+}
+// Evaluar modelo en frecuencias arbitrarias
+function synthAt(fr, poles, R, LR, UR, p) {
+  const n = fr.length, re = new Float64Array(n), im = new Float64Array(n);
+  for (let k = 0; k < n; k++) {
+    const w = 2*Math.PI*fr[k];
+    let jr = 1, ji = 0; for (let q = 0; q < p; q++) { const t = -ji*w; ji = jr*w; jr = t; }
+    let a = 0, b = 0;
+    poles.forEach((pl, r) => {
+      const [u, v] = R[r];
+      const [Ar, Ai] = cdiv(u, v, -pl.lr, w - pl.li);
+      const [Br, Bi] = cdiv(u, -v, -pl.lr, w + pl.li);
+      a += Ar + Br; b += Ai + Bi;
+    });
+    if (w) { const [er, ei] = cdiv(LR, 0, -w*w, 0); a += er; b += ei; }
+    a += UR;
+    re[k] = a*jr - b*ji; im[k] = a*ji + b*jr;
+  }
+  return { re, im };
+}
+
+// ------------------------------------------------------------ utilidades modales
+// MAC entre vectores complejos [[re,im],...]
+function mac(a, b) {
+  let nr = 0, ni = 0, da = 0, db = 0;
+  for (let i = 0; i < a.length; i++) {
+    const [ar, ai] = a[i], [br, bi] = b[i];
+    nr += ar*br + ai*bi; ni += ar*bi - ai*br; // a^H b
+    da += ar*ar + ai*ai; db += br*br + bi*bi;
+  }
+  return (nr*nr + ni*ni) / ((da*db) || 1);
+}
+// MPC (Modal Phase Collinearity)
+function mpc(v) {
+  let sxx = 0, syy = 0, sxy = 0;
+  for (const [x, y] of v) { sxx += x*x; syy += y*y; sxy += x*y; }
+  // valores propios de [[sxx,sxy],[sxy,syy]]
+  const tr = sxx + syy, det = sxx*syy - sxy*sxy, disc = Math.sqrt(Math.max(tr*tr/4 - det, 0));
+  const L1 = tr/2 + disc, L2 = tr/2 - disc;
+  return ((L1 - L2) / (L1 + L2 || 1)) ** 2;
+}
+// Rotar vector complejo para que su componente dominante sea real positiva, y normalizar a 1
+function normalizeShape(v) {
+  let k = 0, mx = 0;
+  v.forEach(([a, b], i) => { const m = a*a + b*b; if (m > mx) { mx = m; k = i; } });
+  // ajuste de ángulo por mínimos cuadrados (fase media ponderada)
+  let sr = 0, si = 0;
+  v.forEach(([a, b]) => { const ang = 2*Math.atan2(b, a); const m = a*a + b*b; sr += m*Math.cos(ang); si += m*Math.sin(ang); });
+  const phi = 0.5*Math.atan2(si, sr);
+  const c = Math.cos(-phi), s = Math.sin(-phi);
+  let out = v.map(([a, b]) => [a*c - b*s, a*s + b*c]);
+  if (out[k][0] < 0) out = out.map(([a, b]) => [-a, -b]);
+  const n = Math.sqrt(mx) || 1;
+  return out.map(([a, b]) => [a/n, b/n]);
+}
+
+return { parseUNV, lscf, lsfd, synthAt, mac, mpc, normalizeShape, polyRoots, eigReal, lstsq, solve, DIRS };
+})();
+if (typeof module !== 'undefined') module.exports = MA;
+
+</script>
+<script>
+'use strict';
+const APP_VERSION = '1.0';   // al publicar una versión nueva, cámbiala junto con V en sw.js
+// ====================================================================== utilidades
+const $ = id => document.getElementById(id);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (v, d = 3) => (v === undefined || v === null || !isFinite(v)) ? '–' : Number(v).toPrecision(d);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const PAL = ['#0f6e6e', '#c2571a', '#5560c9', '#7d9a2b', '#b4417e', '#2f8fc9', '#a8782a', '#6c4fa3', '#3d9c74', '#c94a4a'];
+const COMP_PAL = ['#0f6e6e', '#5560c9', '#b4417e', '#7d9a2b', '#a8782a', '#2f8fc9'];
+function msg(t) { $('stMsg').textContent = t; }
+
+// ====================================================================== DOF
+const DIRS = ['+X', '-X', '+Y', '-Y', '+Z', '-Z', '+RX', '-RX', '+RY', '-RY', '+RZ', '-RZ'];
+const unvDir = n => ({ 1: '+X', 2: '+Y', 3: '+Z', 4: '+RX', 5: '+RY', 6: '+RZ', '-1': '-X', '-2': '-Y', '-3': '-Z', '-4': '-RX', '-5': '-RY', '-6': '-RZ' }[n] || '+X');
+const dirCode = d => { const i = ['X', 'Y', 'Z', 'RX', 'RY', 'RZ'].indexOf(d.slice(1)) + 1; return (d[0] === '-' ? -1 : 1) * i; };
+const axisOf = d => ({ X: 0, Y: 1, Z: 2 }[d.slice(1)] ?? -1);
+const signOf = d => d[0] === '-' ? -1 : 1;
+function normDir(s) {
+  const m = String(s).trim().toUpperCase().match(/^([+-]?)(R?[XYZ])([+-]?)$/);
+  if (!m) return null; return (m[1] || m[3] || '+') + m[2];
+}
+const dofStr = o => `${o.c}:${o.p}:${o.d}`;
+const ptKey = o => `${o.c}:${o.p}`;
+// "C:P:D", "P:D", "P"  (base = valores por defecto)
+function parseDof(s, base) {
+  const t = s.trim().split(':').map(x => x.trim()); let c = base.c, p = base.p, d = base.d;
+  if (t.length >= 3) { c = t[0]; p = t[1]; d = normDir(t[2]); }
+  else if (t.length === 2) { if (normDir(t[1])) { p = t[0]; d = normDir(t[1]); } else { c = t[0]; p = t[1]; } }
+  else if (t.length === 1 && t[0]) { const dd = normDir(t[0]); if (dd) d = dd; else p = t[0]; }
+  if (!c || !p || !d) return null;
+  return { c, p, d };
+}
+
+// ====================================================================== estado
+// P = proyecto (persistente y con deshacer). DATA = vectores de las funciones (no entran en el deshacer)
+let P, DATA = new Map();
+const S = {                 // estado de sesión
+  sel: new Set(), anchor: null, order: [], open: new Set(['proj', 'geo', 'meas', 'ana', 'modes', 'lines']),
+  tab: 'frf', stab: null, fit: null, modes: null, handle: null, fileName: null, dirty: false,
+  hist: [], hIdx: -1, geoComp: null, ptChecked: new Set(), lineMode: false, lineA: null,
+};
+function newProject(name = 'Proyecto sin título') {
+  return { app: 'analisis-modal', version: 1, name, desc: '', created: new Date().toISOString(), modified: null,
+    geo: { comps: [], lines: [] }, folders: [], frfs: [],
+    ana: { f1: 0, f2: 1000, N: 60, zmax: 15, tolF: 1, tolZ: 5, autoK: 5, kind: 2, unitFac: 9.80665, low: true, up: true, selPoles: [], stabIds: null, fitIds: null } };
+}
+const frfById = id => P.frfs.find(f => f.id === id);
+const compByName = n => P.geo.comps.find(c => c.name === n);
+const used = () => P.frfs.filter(f => f.use && f.fType === 4 && f.complex);
+function pointGlobal(c, p) { const C = compByName(c); if (!C) return null; const q = C.points.find(x => x.id === p); if (!q) return null; return [C.origin[0] + q.x, C.origin[1] + q.y, C.origin[2] + q.z]; }
+function allPointKeys() { const o = []; for (const c of P.geo.comps) for (const q of c.points) o.push(c.name + ':' + q.id); return o; }
+
+// ====================================================================== deshacer / rehacer
+function snapshot() { return JSON.stringify({ name: P.name, desc: P.desc, geo: P.geo, folders: P.folders, frfs: P.frfs, ana: P.ana, imp: P.imp || null }); }
+function resetHistory() { S.hist = [snapshot()]; S.hIdx = 0; }
+function commit(label) {
+  S.hist.length = S.hIdx + 1; S.hist.push(snapshot()); if (S.hist.length > 150) S.hist.shift(); S.hIdx = S.hist.length - 1;
+  S.dirty = true; if (label) msg(label); refreshAll();
+}
+function restore(s) { const o = JSON.parse(s); Object.assign(P, o); S.dirty = true; refreshAll(); }
+function undo() { if (S.hIdx > 0) { restore(S.hist[--S.hIdx]); msg('Deshacer'); } }
+function redo() { if (S.hIdx < S.hist.length - 1) { restore(S.hist[++S.hIdx]); msg('Rehacer'); } }
+
+// ====================================================================== diálogos
+function dialog(title, html, buttons = [{ label: 'Aceptar', value: 'ok', primary: true }, { label: 'Cancelar', value: null }]) {
+  return new Promise(res => {
+    const w = $('dlgWrap'), d = $('dlg');
+    d.querySelector('.t').textContent = title; d.querySelector('.c').innerHTML = html;
+    const bt = d.querySelector('.bt'); bt.innerHTML = '';
+    const close = v => { w.classList.remove('on'); document.removeEventListener('keydown', kd, true); res({ value: v, el: d.querySelector('.c') }); };
+    buttons.forEach(b => { const e = document.createElement('button'); e.className = 'b' + (b.primary ? ' p' : ''); e.textContent = b.label; e.onclick = () => close(b.value); bt.appendChild(e); });
+    const kd = e => { if (e.key === 'Escape') { e.stopPropagation(); close(null); } if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') { e.stopPropagation(); e.preventDefault(); close(buttons.find(b => b.primary)?.value ?? null); } };
+    document.addEventListener('keydown', kd, true);
+    w.classList.add('on');
+    setTimeout(() => (d.querySelector('.c input, .c select') || bt.querySelector('.p'))?.focus(), 30);
+  });
+}
+async function confirmSave() {
+  if (!S.dirty) return true;
+  const r = await dialog('Cambios sin guardar', `<p>¿Quieres guardar los cambios de <b>${esc(P.name)}</b>?</p>`, [{ label: 'Guardar', value: 'save', primary: true }, { label: 'No guardar', value: 'no' }, { label: 'Cancelar', value: null }]);
+  if (r.value === 'save') return await saveProject(false);
+  return r.value === 'no';
+}
+
+// ====================================================================== serialización
+function b64FromArr(a) { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+function arrFromB64(s, T) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); }
+function serialize() {
+  P.modified = new Date().toISOString();
+  const out = JSON.parse(snapshot()); out.app = 'analisis-modal'; out.version = 1; out.created = P.created; out.modified = P.modified;
+  out.data = {};
+  for (const f of P.frfs) { const d = DATA.get(f.id); if (!d) continue; out.data[f.id] = { re: b64FromArr(Float32Array.from(d.re)), im: b64FromArr(Float32Array.from(d.im)), f: f.even ? null : b64FromArr(Float64Array.from(d.f)), coh: d.coh ? b64FromArr(Float32Array.from(d.coh)) : null }; }
+  if (S.stab) out.stab = { ids: P.ana.stabIds, band: S.stab.band, orders: S.stab.orders.map(o => ({ n: o.order, p: o.poles.map(p => [+p.f.toFixed(5), +p.zeta.toFixed(6), p.lr, p.li, p.stab]) })) };
+  out.hasModes = !!S.modes;
+  return JSON.stringify(out);
+}
+function deserialize(txt) {
+  const o = JSON.parse(txt);
+  if (o.app !== 'analisis-modal') throw new Error('No es un proyecto de análisis modal');
+  const np = newProject(); Object.assign(np, o); np.ana = Object.assign(newProject().ana, o.ana || {});
+  delete np.data; delete np.stab; delete np.hasModes;
+  const data = new Map();
+  for (const f of np.frfs) {
+    const d = o.data?.[f.id]; if (!d) continue;
+    const re = Float64Array.from(arrFromB64(d.re, Float32Array)), im = Float64Array.from(arrFromB64(d.im, Float32Array));
+    const fr = d.f ? arrFromB64(d.f, Float64Array) : Float64Array.from({ length: f.n }, (_, i) => f.f0 + i * f.df);
+    data.set(f.id, { f: fr, re, im, coh: d.coh ? Float64Array.from(arrFromB64(d.coh, Float32Array)) : null });
+  }
+  let stab = null;
+  if (o.stab) stab = { band: o.stab.band, orders: o.stab.orders.map(x => ({ order: x.n, poles: x.p.map(a => ({ f: a[0], zeta: a[1], lr: a[2], li: a[3], stab: a[4] })) })) };
+  return { P: np, DATA: data, stab, hasModes: o.hasModes };
+}
+function loadProjectObj(r, fileName, handle) {
+  P = r.P; DATA = r.DATA; S.stab = r.stab; S.fit = null; S.modes = null; S.handle = handle || null; S.fileName = fileName || null;
+  S.sel.clear(); S.geoComp = P.geo.comps[0]?.name || null; S.dirty = false;
+  P.folders.forEach(f => S.open.add('folder:' + f.id)); P.geo.comps.forEach(c => S.open.delete('comp:' + c.name));
+  resetHistory();
+  syncAnaInputs();
+  if (r.hasModes && P.ana.selPoles.length && S.stab) { try { runLSFD(true); } catch (e) { console.warn(e); } }
+  Plot.all.forEach(p => p.xr = null);
+  geoView.fit(); animView.fit();
+  refreshAll();
+  showTab(P.frfs.length ? 'frf' : 'geo');
+}
+
+// ====================================================================== ficheros: nuevo / abrir / guardar
+const FS = 'showSaveFilePicker' in window;
+const PICK = { types: [{ description: 'Proyecto de análisis modal', accept: { 'application/json': ['.modal'] } }] };
+async function cmdNew() { if (!await confirmSave()) return; loadProjectObj({ P: newProject(), DATA: new Map(), stab: null }); msg('Proyecto nuevo'); }
+async function cmdOpen() {
+  if (!await confirmSave()) return;
+  if (FS && window.showOpenFilePicker) {
+    try { const [h] = await showOpenFilePicker(PICK); await openHandle(h); } catch (e) { if (e.name !== 'AbortError') msg('Error al abrir: ' + e.message); }
+  } else $('fileProj').click();
+}
+async function openHandle(h) {
+  const file = await h.getFile(); const r = deserialize(await file.text());
+  loadProjectObj(r, file.name, h); addRecent(h); msg('Abierto ' + file.name);
+}
+$('fileProj').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { loadProjectObj(deserialize(await f.text()), f.name, null); msg('Abierto ' + f.name); } catch (err) { msg('Error: ' + err.message); } };
+async function saveProject(as) {
+  const txt = serialize();
+  try {
+    if (FS) {
+      if (as || !S.handle) { S.handle = await showSaveFilePicker(Object.assign({ suggestedName: (S.fileName || safeName(P.name) + '.modal') }, PICK)); S.fileName = S.handle.name; addRecent(S.handle); }
+      const w = await S.handle.createWritable(); await w.write(txt); await w.close();
+    } else {
+      if (as || !S.fileName) { const r = await dialog('Guardar como', `<div class="pg"><label>Nombre de fichero</label><input type="text" id="dfn" value="${esc(S.fileName || safeName(P.name) + '.modal')}"></div><p class="hint">Tu navegador no permite guardar directamente: el fichero se descargará.</p>`); if (!r.value) return false; S.fileName = r.el.querySelector('#dfn').value.replace(/(\.modal)?$/, '.modal'); }
+      download(S.fileName, txt, 'application/json');
+    }
+  } catch (e) { if (e.name !== 'AbortError') msg('Error al guardar: ' + e.message); return false; }
+  S.dirty = false; msg('Guardado ' + (S.fileName || '')); updateTitle(); idbSet('autosave', null); return true;
+}
+const safeName = s => String(s).replace(/[\\/:*?"<>|]+/g, '_').trim() || 'proyecto';
+function download(name, text, type = 'text/plain') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
+
+// IndexedDB: recientes y autoguardado
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open('analisis-modal', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbGet(k) { try { const db = await idb(); return await new Promise(r => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); } catch { return null; } }
+async function idbSet(k, v) { try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch {} }
+async function addRecent(h) { const L = (await idbGet('recent')) || []; const out = [{ name: h.name, h, t: Date.now() }]; for (const x of L) { if (out.length >= 8) break; try { if (!(await x.h.isSameEntry(h))) out.push(x); } catch {} } idbSet('recent', out); }
+async function openRecent(i) {
+  if (!await confirmSave()) return;
+  const L = (await idbGet('recent')) || []; const x = L[i]; if (!x) return;
+  try { if ((await x.h.queryPermission({ mode: 'readwrite' })) !== 'granted') await x.h.requestPermission({ mode: 'readwrite' }); await openHandle(x.h); } catch (e) { msg('No se pudo abrir ' + x.name + ': ' + e.message); }
+}
+let lastAuto = 0;
+setInterval(() => { if (S.dirty && S.hIdx !== lastAuto && P.frfs.length) { lastAuto = S.hIdx; idbSet('autosave', { name: P.name, file: S.fileName, t: Date.now(), txt: serialize() }); } }, 30000);
+async function recoverAutosave() {
+  const a = await idbGet('autosave'); if (!a) { msg('No hay autoguardado disponible'); return; }
+  const r = await dialog('Recuperar autoguardado', `<p>Proyecto <b>${esc(a.name)}</b> autoguardado el ${new Date(a.t).toLocaleString()}.</p><p>¿Cargarlo? Los cambios actuales sin guardar se perderán.</p>`);
+  if (!r.value) return; const o = deserialize(a.txt); loadProjectObj(o, a.file, null); S.dirty = true; updateTitle(); msg('Autoguardado recuperado');
+}
+window.addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+// ====================================================================== importar UNV
+$('fileUNV').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; importUNV(fs, S.importFolder); S.importFolder = null; };
+async function importUNV(files, intoFolder) {
+  if (!files.length) return;
+  const parsed = [];
+  for (const f of files) { msg('Leyendo ' + f.name + '…'); await new Promise(r => setTimeout(r, 10)); parsed.push({ name: f.name, u: MA.parseUNV(await f.arrayBuffer(), f.name) }); }
+  const timeSets = parsed.filter(x => x.u.frfs.some(isTimeFn));
+  const normal = parsed.map(x => ({ name: x.name, u: { nodes: x.u.nodes, lines: x.u.lines, frfs: x.u.frfs.filter(d => !isTimeFn(d)) } }));
+  const before = P.frfs.length; let added = 0, geoChanged = false;
+  if (timeSets.length) {
+    msg(`Señales temporales detectadas en ${timeSets.length} fichero(s)`);
+    const r = await impactWizard(timeSets.map(x => ({ name: x.name, chans: x.u.frfs.filter(isTimeFn) })));
+    if (r && r.sets.length) added += addFunctionSets(r.sets, r.comp, r.fsel, intoFolder);
+    if (r && r.mk) createPointsFromFRF(true);
+  }
+  const nF = normal.reduce((s, x) => s + x.u.frfs.length, 0), nN = normal.reduce((s, x) => s + x.u.nodes.length, 0);
+  if (nF || nN) {
+    const comps = P.geo.comps.map(c => `<option>${esc(c.name)}</option>`).join('');
+    const r = await dialog('Importar UNV', `
+      <p>${normal.length} fichero(s): <b>${nF}</b> funciones${nN ? `, <b>${nN}</b> nodos de geometría` : ''}.</p>
+      <div class="pg">
+        <label>Componente para los nodos</label><input type="text" id="dC" list="dlC" value="${esc(P.geo.comps[0]?.name || 'C1')}"><datalist id="dlC">${comps}</datalist>
+        <label>Carpeta</label><select id="dF"><option value="__file">Una carpeta por fichero</option><option value="__root">Sin carpeta</option>${P.folders.map(f => `<option value="${f.id}" ${f.id === intoFolder ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select>
+        <label>Crear puntos que falten</label><input type="checkbox" id="dP" checked>
+      </div>
+      <p class="hint">Los DOF quedan como <b>COMPONENTE:NODO:±DIR</b>. Después puedes renombrarlos en el árbol (F2) o en Propiedades.</p>`);
+    if (r.value) {
+      const comp = r.el.querySelector('#dC').value.trim() || 'C1', fsel = r.el.querySelector('#dF').value;
+      added += addFunctionSets(normal.filter(x => x.u.frfs.length), comp, fsel, intoFolder);
+      for (const { u } of normal) if (u.nodes.length) {
+        geoChanged = true; let C = compByName(comp) || addComp(comp);
+        for (const n of u.nodes) { const id = String(n.id), q = C.points.find(x => x.id === id), v = { x: n.x - C.origin[0], y: n.y - C.origin[1], z: n.z - C.origin[2] }; q ? Object.assign(q, v) : C.points.push({ id, ...v }); }
+        for (const [p1, p2] of u.lines) addLine(comp + ':' + p1, comp + ':' + p2);
+      }
+      if (r.el.querySelector('#dP').checked) createPointsFromFRF(true);
+    }
+  }
+  if (!added && !geoChanged) { msg('Importación cancelada'); refreshAll(); return; }
+  if (!before && added) autoKind();
+  if (!S.geoComp) S.geoComp = P.geo.comps[0]?.name || null;
+  commit(`Importadas ${added} funciones`);
+  if (S.tab !== 'geo') showTab('frf');
+}
+function addFunctionSets(sets, comp, fsel, intoFolder) {
+  let added = 0;
+  for (const { name, u } of sets) {
+    if (!u.frfs.length) continue;
+    let folder = null;
+    if (fsel === '__file') { folder = uid(); P.folders.push({ id: folder, name: name.replace(/\.(unv|uff|txt)$/i, '') }); S.open.add('folder:' + folder); }
+    else if (fsel !== '__root') folder = fsel || intoFolder || null;
+    for (const d of u.frfs) {
+      const id = uid();
+      DATA.set(id, { f: d.f, re: d.re, im: d.im, coh: d.coh || null });
+      const even = d.n < 3 || Math.abs((d.f[d.n - 1] - d.f[0]) / (d.n - 1) - d.df) < 1e-9 * Math.max(1, d.df);
+      P.frfs.push({ id, name: d.id1, folder, use: d.fType === 4 && d.complex, fType: d.fType, typeName: d.typeName, complex: d.complex,
+        resp: { c: comp, p: String(d.respNode), d: unvDir(d.respDir) }, ref: { c: comp, p: String(d.refNode), d: unvDir(d.refDir) },
+        yUnit: d.yUnit, dUnit: d.dUnit, yLabel: d.yLabel, ySpec: d.ySpec, dSpec: d.dSpec, n: d.n, f0: d.f[0], df: d.df, even,
+        file: name, id1: d.id1, id2: d.id2, date: d.date, color: PAL[P.frfs.length % PAL.length], src: d.src || null });
+      added++;
+    }
+  }
+  return added;
+}
+function autoKind() {
+  const d = P.frfs.find(f => f.fType === 4); if (!d) return;
+  P.ana.kind = d.ySpec === 12 ? 2 : d.ySpec === 11 ? 1 : d.ySpec === 8 ? 0 : 2;
+  const u = (d.yUnit || '').toLowerCase().replace(/\s/g, '');
+  P.ana.unitFac = u === 'g' ? 9.80665 : /^mm/.test(u) ? 0.001 : 1;
+  const f = DATA.get(d.id).f; P.ana.f1 = Math.max(0, Math.ceil(f[1] || 0)); P.ana.f2 = Math.floor(f[f.length - 1]);
+  syncAnaInputs();
+}
+
+// ====================================================================== geometría: operaciones
+function addComp(name) { let n = name, k = 2; while (compByName(n)) n = name + '_' + k++; const C = { name: n, color: COMP_PAL[P.geo.comps.length % COMP_PAL.length], origin: [0, 0, 0], points: [] }; P.geo.comps.push(C); return C; }
+function addLine(a, b) { if (a === b) return false; if (P.geo.lines.some(l => (l.a === a && l.b === b) || (l.a === b && l.b === a))) return false; P.geo.lines.push({ a, b }); return true; }
+function renameComp(old, nw) {
+  nw = nw.trim(); if (!nw || nw === old) return false; if (nw.includes(':')) { msg('El nombre no puede contener ":"'); return false; } if (compByName(nw)) { msg('Ya existe un componente ' + nw); return false; }
+  compByName(old).name = nw;
+  for (const f of P.frfs) { if (f.resp.c === old) f.resp.c = nw; if (f.ref.c === old) f.ref.c = nw; }
+  for (const l of P.geo.lines) { if (l.a.startsWith(old + ':')) l.a = nw + l.a.slice(old.length); if (l.b.startsWith(old + ':')) l.b = nw + l.b.slice(old.length); }
+  if (S.geoComp === old) S.geoComp = nw; return true;
+}
+function renamePoint(c, old, nw) {
+  nw = String(nw).trim(); const C = compByName(c); if (!C || !nw || nw === old) return false; if (nw.includes(':')) { msg('El punto no puede contener ":"'); return false; }
+  if (C.points.some(q => q.id === nw)) { msg(`Ya existe el punto ${c}:${nw}`); return false; }
+  C.points.find(q => q.id === old).id = nw;
+  for (const f of P.frfs) { if (f.resp.c === c && f.resp.p === old) f.resp.p = nw; if (f.ref.c === c && f.ref.p === old) f.ref.p = nw; }
+  const ok = c + ':' + old, nk = c + ':' + nw; for (const l of P.geo.lines) { if (l.a === ok) l.a = nk; if (l.b === ok) l.b = nk; }
+  return true;
+}
+function deletePoints(c, ids) { const C = compByName(c); if (!C) return; const s = new Set(ids); C.points = C.points.filter(q => !s.has(q.id)); const ks = new Set(ids.map(i => c + ':' + i)); P.geo.lines = P.geo.lines.filter(l => !ks.has(l.a) && !ks.has(l.b)); }
+function deleteComp(c) { P.geo.comps = P.geo.comps.filter(x => x.name !== c); P.geo.lines = P.geo.lines.filter(l => !l.a.startsWith(c + ':') && !l.b.startsWith(c + ':')); if (S.geoComp === c) S.geoComp = P.geo.comps[0]?.name || null; }
+function createPointsFromFRF(silent) {
+  let n = 0;
+  for (const f of P.frfs) for (const o of [f.resp, f.ref]) {
+    let C = compByName(o.c); if (!C) C = addComp(o.c);
+    if (!C.points.some(q => q.id === o.p)) {
+      const maxY = C.points.length ? Math.max(...C.points.map(q => q.y)) + 0.1 : 0;
+      C.points.push({ id: o.p, x: 0, y: +maxY.toFixed(6), z: 0 }); n++;
+    }
+  }
+  // ordena los puntos numéricamente si son números
+  for (const C of P.geo.comps) C.points.sort((a, b) => (isFinite(a.id) && isFinite(b.id)) ? a.id - b.id : 0);
+  if (!silent) commit(n ? `Creados ${n} puntos` : 'No faltaba ningún punto');
+  return n;
+}
+function nextPointId(C) { const nums = C.points.map(q => +q.id).filter(isFinite); return String(nums.length ? Math.max(...nums) + 1 : 1); }
+
+// ====================================================================== árbol
+const ICON = {
+  proj: '<path d="M4 4h16v16H4z"/><path d="M4 9h16"/>',
+  geo: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+  comp: '<path d="M4 8l8-4 8 4-8 4z"/><path d="M4 8v8l8 4 8-4V8"/>',
+  pt: '<circle cx="12" cy="12" r="3.5" fill="currentColor"/>',
+  lines: '<circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M6.5 16.5l11-9"/>',
+  meas: '<path d="M3 17c3 0 3-10 6-10s3 10 6 10 3-6 6-6"/>',
+  folder: '<path d="M3 6h6l2 2h10v11H3z"/>',
+  frf: '<path d="M3 16c2.5 0 2.5-9 5-9s2.5 9 5 9 2.5-5 5-5 3 2 3 2"/>',
+  ana: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  stab: '<circle cx="6" cy="6" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="6" cy="18" r="1.5"/><circle cx="16" cy="9" r="1.5"/><circle cx="16" cy="15" r="1.5"/>',
+  modes: '<path d="M3 12c3-6 6-6 9 0s6 6 9 0"/>',
+  mode: '<path d="M3 12c3-5 6-5 9 0s6 5 9 0"/>',
+};
+const ic = (k, col) => `<span class="ic" style="color:${col || 'var(--mute)'}"><svg viewBox="0 0 24 24">${ICON[k]}</svg></span>`;
+function renderTree() {
+  const rows = [], order = [];
+  const row = (key, depth, opts) => {
+    order.push(key);
+    const isOpen = S.open.has(key);
+    rows.push(`<div class="r${S.sel.has(key) ? ' s' : ''}" data-k="${esc(key)}" style="padding-left:${4 + depth * 14}px" ${opts.drag ? 'draggable="true"' : ''} title="${esc(opts.tip || '')}">
+      <span class="tw">${opts.kids ? (isOpen ? '▾' : '▸') : ''}</span>${opts.chk !== undefined ? `<input type="checkbox" ${opts.chk === true ? 'checked' : ''} ${opts.chk === 'mixed' ? 'data-mixed="1"' : ''}>` : ''}${ic(opts.icon, opts.col)}
+      <span class="lb${opts.dof ? ' dof' : ''}">${esc(opts.label)}</span><span class="mt">${esc(opts.meta || '')}</span></div>`);
+    return isOpen && opts.kids;
+  };
+  if (row('proj', 0, { icon: 'proj', label: P.name, kids: true, col: 'var(--acc)', tip: P.desc })) {
+    if (row('geo', 1, { icon: 'geo', label: 'Geometría', kids: P.geo.comps.length > 0 || true, meta: `${P.geo.comps.length} comp.` })) {
+      for (const C of P.geo.comps) {
+        if (row('comp:' + C.name, 2, { icon: 'comp', col: C.color, label: C.name, kids: C.points.length > 0, meta: `${C.points.length} ptos` }))
+          for (const q of C.points) row(`pt:${C.name}:${q.id}`, 3, { icon: 'pt', col: C.color, label: q.id, meta: `(${+q.x.toFixed(4)}, ${+q.y.toFixed(4)}, ${+q.z.toFixed(4)})` });
+      }
+      row('lines', 2, { icon: 'lines', label: 'Líneas', meta: String(P.geo.lines.length) });
+    }
+    if (row('meas', 1, { icon: 'meas', label: 'Medidas', kids: true, meta: `${P.frfs.length} func. · ${used().length} en uso` })) {
+      const frfRow = (f, depth) => row('frf:' + f.id, depth, { icon: 'frf', col: f.color, label: dofStr(f.resp), dof: true, meta: '← ' + dofStr(f.ref) + (f.fType !== 4 ? ' · ' + f.typeName : ''), chk: f.fType === 4 ? !!f.use : undefined, drag: true, tip: `${f.name}\n${f.typeName} · ${f.yUnit}/${f.dUnit} · ${f.file}` });
+      for (const fo of P.folders) {
+        const items = P.frfs.filter(f => f.folder === fo.id), nu = items.filter(f => f.use).length;
+        if (row('folder:' + fo.id, 2, { icon: 'folder', col: '#c9a227', label: fo.name, kids: items.length > 0, meta: String(items.length), chk: items.length ? (nu === items.length ? true : nu ? 'mixed' : false) : undefined }))
+          items.forEach(f => frfRow(f, 3));
+      }
+      P.frfs.filter(f => !f.folder || !P.folders.some(x => x.id === f.folder)).forEach(f => frfRow(f, 2));
+    }
+    if (row('ana', 1, { icon: 'ana', label: 'Análisis', kids: true })) {
+      row('stab', 2, { icon: 'stab', label: 'Estabilización', meta: S.stab ? `orden ${S.stab.orders.length}${stabStale() ? ' · desactualizado' : ''}` : '—' });
+      if (row('modes', 2, { icon: 'modes', label: 'Modos', kids: !!S.modes?.length, meta: S.modes ? String(S.modes.length) : (P.ana.selPoles.length ? P.ana.selPoles.length + ' polos' : '—') }))
+        (S.modes || []).forEach((m, i) => row('mode:' + i, 3, { icon: 'mode', col: 'var(--acc2)', label: `${i + 1} · ${m.f.toFixed(2)} Hz`, meta: `ζ ${(m.zeta * 100).toFixed(2)} %` }));
+    }
+  }
+  $('tree').innerHTML = rows.join('');
+  $('tree').querySelectorAll('input[data-mixed]').forEach(i => i.indeterminate = true);
+  S.order = order;
+}
+const kType = k => k.split(':')[0];
+const kId = k => k.slice(k.indexOf(':') + 1);
+function selOf(t) { return [...S.sel].filter(k => kType(k) === t).map(kId); }
+function selFRFs() { // FRF seleccionadas, incluyendo las de carpetas seleccionadas
+  const ids = new Set(selOf('frf'));
+  for (const fo of selOf('folder')) P.frfs.filter(f => f.folder === fo).forEach(f => ids.add(f.id));
+  if (S.sel.has('meas')) P.frfs.forEach(f => ids.add(f.id));
+  return P.frfs.filter(f => ids.has(f.id));
+}
+const tree = $('tree');
+tree.addEventListener('mousedown', e => {
+  const r = e.target.closest('.r'); if (!r || e.target.tagName === 'INPUT') return;
+  const k = r.dataset.k;
+  if (e.target.classList.contains('tw')) { S.open.has(k) ? S.open.delete(k) : S.open.add(k); renderTree(); return; }
+  if (e.button === 2 && S.sel.has(k)) return;
+  if (e.shiftKey && S.anchor) { const a = S.order.indexOf(S.anchor), b = S.order.indexOf(k); if (!e.ctrlKey) S.sel.clear(); for (let i = Math.min(a, b); i <= Math.max(a, b); i++) S.sel.add(S.order[i]); }
+  else if (e.ctrlKey || e.metaKey) { S.sel.has(k) ? S.sel.delete(k) : S.sel.add(k); S.anchor = k; }
+  else { S.sel.clear(); S.sel.add(k); S.anchor = k; }
+  onSelect();
+});
+tree.addEventListener('click', e => {
+  if (e.target.type !== 'checkbox') return;
+  const k = e.target.closest('.r').dataset.k, v = e.target.checked;
+  if (kType(k) === 'frf') { const ids = S.sel.has(k) ? selFRFs().map(f => f.id) : [kId(k)]; P.frfs.forEach(f => { if (ids.includes(f.id) && f.fType === 4) f.use = v; }); }
+  else if (kType(k) === 'folder') P.frfs.forEach(f => { if (f.folder === kId(k) && f.fType === 4) f.use = v; });
+  commit(v ? 'FRF incluidas en el análisis' : 'FRF excluidas del análisis');
+});
+tree.addEventListener('dblclick', e => {
+  const r = e.target.closest('.r'); if (!r || e.target.tagName === 'INPUT') return; const k = r.dataset.k, t = kType(k);
+  if (t === 'frf' || t === 'folder' || t === 'meas') showTab('frf');
+  else if (t === 'comp') { S.geoComp = kId(k); showTab('geo'); }
+  else if (t === 'pt' || t === 'geo' || t === 'lines') showTab('geo');
+  else if (t === 'stab') showTab('stab');
+  else if (t === 'modes') showTab('modes');
+  else if (t === 'mode') { animMode(+kId(k)); }
+  else if (t === 'proj') projectProps();
+});
+tree.addEventListener('contextmenu', e => { e.preventDefault(); const r = e.target.closest('.r'); if (!r) return; showMenu(treeMenu(r.dataset.k), e.clientX, e.clientY); });
+tree.addEventListener('keydown', e => {
+  if (e.target !== tree) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const i = S.order.indexOf(S.anchor); const j = Math.max(0, Math.min(S.order.length - 1, (i < 0 ? 0 : i) + (e.key === 'ArrowDown' ? 1 : -1))); const k = S.order[j]; if (e.shiftKey) S.sel.add(k); else { S.sel.clear(); S.sel.add(k); } S.anchor = k; onSelect(); }
+  if (e.key === 'ArrowRight' && S.anchor) { S.open.add(S.anchor); renderTree(); }
+  if (e.key === 'ArrowLeft' && S.anchor) { S.open.delete(S.anchor); renderTree(); }
+  if (e.key === 'Enter' && S.anchor) tree.querySelector(`.r[data-k="${CSS.escape(S.anchor)}"]`)?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+  if (e.key === ' ' && S.anchor) { e.preventDefault(); const fs = selFRFs().filter(f => f.fType === 4); if (fs.length) { const v = !fs.every(f => f.use); fs.forEach(f => f.use = v); commit(); } }
+});
+function onSelect() {
+  renderTree(); renderProps();
+  if (S.tab === 'frf') drawFRF();
+  const c = selOf('comp')[0] || selOf('pt')[0]?.split(':')[0]; if (c && compByName(c)) { S.geoComp = c; if (S.tab === 'geo') renderGeo(); }
+  if (S.tab === 'geo') geoView.draw();
+}
+// arrastrar FRF a carpetas
+let dragIds = null;
+tree.addEventListener('dragstart', e => { const r = e.target.closest('.r'); const k = r.dataset.k; if (!S.sel.has(k)) { S.sel.clear(); S.sel.add(k); renderTree(); } dragIds = selOf('frf'); e.dataTransfer.setData('text/plain', dragIds.join(',')); e.dataTransfer.effectAllowed = 'move'; });
+tree.addEventListener('dragover', e => { if (!dragIds) return; const r = e.target.closest('.r'); if (!r) return; const t = kType(r.dataset.k); if (t === 'folder' || t === 'meas') { e.preventDefault(); tree.querySelectorAll('.drop').forEach(x => x.classList.remove('drop')); r.classList.add('drop'); } });
+tree.addEventListener('dragleave', e => { e.target.closest?.('.r')?.classList.remove('drop'); });
+tree.addEventListener('drop', e => { if (!dragIds) return; e.preventDefault(); e.stopPropagation(); const r = e.target.closest('.r'); if (!r) return; const k = r.dataset.k; const fo = kType(k) === 'folder' ? kId(k) : null; P.frfs.forEach(f => { if (dragIds.includes(f.id)) f.folder = fo; }); dragIds = null; commit('FRF movidas'); });
+tree.addEventListener('dragend', () => { dragIds = null; tree.querySelectorAll('.drop').forEach(x => x.classList.remove('drop')); });
+
+// renombrar en el árbol
+function renameSelected() {
+  const k = S.anchor && S.sel.has(S.anchor) ? S.anchor : [...S.sel][0]; if (!k) return;
+  const t = kType(k); if (!['proj', 'folder', 'frf', 'comp', 'pt'].includes(t)) return;
+  const r = tree.querySelector(`.r[data-k="${CSS.escape(k)}"]`); if (!r) return;
+  const lb = r.querySelector('.lb'), mt = r.querySelector('.mt');
+  let val = '';
+  if (t === 'proj') val = P.name; else if (t === 'folder') val = P.folders.find(f => f.id === kId(k)).name;
+  else if (t === 'frf') { const f = frfById(kId(k)); val = dofStr(f.resp) + ' / ' + dofStr(f.ref); }
+  else if (t === 'comp') val = kId(k); else if (t === 'pt') val = kId(k).split(':').slice(1).join(':');
+  const inp = document.createElement('input'); inp.className = 'ren'; inp.value = val; lb.replaceWith(inp); if (mt) mt.style.display = 'none';
+  inp.focus(); if (t === 'frf') inp.setSelectionRange(0, val.indexOf(' /')); else inp.select();
+  let done = false;
+  const fin = ok => {
+    if (done) return; done = true;
+    if (!ok) { renderTree(); tree.focus(); return; }
+    const v = inp.value.trim(); let ch = false;
+    if (t === 'proj' && v) { P.name = v; ch = true; }
+    else if (t === 'folder' && v) { P.folders.find(f => f.id === kId(k)).name = v; ch = true; }
+    else if (t === 'frf') ch = setFrfDofs(frfById(kId(k)), v);
+    else if (t === 'comp') { ch = renameComp(kId(k), v); if (ch) { S.sel.clear(); S.sel.add('comp:' + v.trim()); S.anchor = 'comp:' + v.trim(); } }
+    else if (t === 'pt') { const [c, ...p] = kId(k).split(':'); ch = renamePoint(c, p.join(':'), v); if (ch) { S.sel.clear(); S.sel.add(`pt:${c}:${v}`); S.anchor = `pt:${c}:${v}`; } }
+    if (ch) commit('Renombrado'); else renderTree();
+    tree.focus();
+  };
+  inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') fin(true); if (e.key === 'Escape') fin(false); });
+  inp.addEventListener('blur', () => fin(true));
+  inp.addEventListener('mousedown', e => e.stopPropagation());
+}
+function setFrfDofs(f, s) {
+  const parts = s.split('/');
+  const r = parseDof(parts[0], f.resp); if (!r) { msg('Formato no válido. Usa COMPONENTE:PUNTO:±DIR  (p. ej. MEMBRANA:3:+Z)'); return false; }
+  let e = f.ref; if (parts[1] !== undefined) { e = parseDof(parts[1], f.ref); if (!e) { msg('Referencia no válida'); return false; } }
+  f.resp = r; f.ref = e; return true;
+}
+
+// ====================================================================== panel de propiedades
+function renderProps() {
+  const el = $('props'), ks = [...S.sel], t = ks.length ? kType(ks[0]) : 'none', same = ks.every(k => kType(k) === t);
+  const frfs = selOf('frf').map(frfById).filter(Boolean);
+  const dirOpts = v => DIRS.map(d => `<option ${d === v ? 'selected' : ''}>${d}</option>`).join('');
+  const compList = `<datalist id="dlComp">${P.geo.comps.map(c => `<option>${esc(c.name)}</option>`).join('')}</datalist>`;
+  const ptList = c => { const C = compByName(c); return C ? C.points.map(q => `<option>${esc(q.id)}</option>`).join('') : ''; };
+  if (!ks.length || t === 'proj') {
+    el.innerHTML = `<h3>Proyecto</h3><div class="pg"><label>Nombre</label><input type="text" id="ppN" value="${esc(P.name)}"><label>Descripción</label><textarea id="ppD" style="min-height:60px">${esc(P.desc)}</textarea>
+      <label>Fichero</label><span class="v">${esc(S.fileName || '(sin guardar)')}</span><label>Creado</label><span class="v">${new Date(P.created).toLocaleString()}</span>
+      <label>Contenido</label><span class="v">${P.frfs.length} func. · ${P.geo.comps.length} comp. · ${allPointKeys().length} ptos · ${P.geo.lines.length} líneas</span></div>`;
+    $('ppN').onchange = e => { P.name = e.target.value.trim() || P.name; commit(); };
+    $('ppD').onchange = e => { P.desc = e.target.value; commit(); };
+    return;
+  }
+  if (same && t === 'frf' && frfs.length === 1) {
+    const f = frfs[0], d = DATA.get(f.id);
+    el.innerHTML = `<h3>Función</h3>${compList}<div class="pg">
+      <div class="sub">Respuesta</div>
+      <label>Comp:Pto:Dir</label><div class="dofed"><input type="text" id="prC" list="dlComp" value="${esc(f.resp.c)}"><input type="text" id="prP" list="dlPr" value="${esc(f.resp.p)}"><select id="prD">${dirOpts(f.resp.d)}</select><datalist id="dlPr">${ptList(f.resp.c)}</datalist></div>
+      <div class="sub">Referencia (excitación)</div>
+      <label>Comp:Pto:Dir</label><div class="dofed"><input type="text" id="peC" list="dlComp" value="${esc(f.ref.c)}"><input type="text" id="peP" list="dlPe" value="${esc(f.ref.p)}"><select id="peD">${dirOpts(f.ref.d)}</select><datalist id="dlPe">${ptList(f.ref.c)}</datalist></div>
+      <div class="sub">Información</div>
+      <label>Descripción</label><input type="text" id="prN" value="${esc(f.name)}">
+      <label>En análisis</label><span><input type="checkbox" id="prU" ${f.use ? 'checked' : ''} ${f.fType !== 4 ? 'disabled' : ''}></span>
+      <label>Color</label><input type="color" id="prCol" value="${f.color}" style="width:40px;height:22px;padding:0;border:0">
+      <label>Tipo</label><span class="v">${esc(f.typeName)}${f.complex ? '' : ' (real)'}</span>
+      <label>Unidades</label><span class="v">${esc(f.yUnit)}/${esc(f.dUnit)}</span>
+      <label>Frecuencia</label><span class="v">${fmt(d?.f[0], 4)} – ${fmt(d?.f[f.n - 1], 5)} Hz · Δf ${fmt(f.df, 4)} · ${f.n} líneas</span>
+      ${f.src?.type === 'impacto' ? `<label>Procesado</label><span class="v" title="${esc(f.id2)}">${esc(f.src.est)} · ${f.src.nAvg} imp. · ${f.src.lines} lín. · v.f. ${f.src.fw}%${f.src.expEnd != null ? ' · exp ' + f.src.expEnd + '% (τ ' + fmt(f.src.expTau, 3) + ' s)' : ''}</span>` : ''}
+      <label>Origen</label><span class="v" title="${esc(f.id1 + '\n' + f.id2 + '\n' + f.date)}">${esc(f.file)}</span>
+      <label>Geometría</label><span class="v" style="color:${pointGlobal(f.resp.c, f.resp.p) ? 'var(--acc)' : 'var(--warn)'}">${pointGlobal(f.resp.c, f.resp.p) ? 'punto de respuesta existe' : 'el punto de respuesta no existe'}</span>
+    </div>`;
+    const upd = () => { const r = { c: $('prC').value.trim(), p: $('prP').value.trim(), d: $('prD').value }, e = { c: $('peC').value.trim(), p: $('peP').value.trim(), d: $('peD').value }; if (!r.c || !r.p || !e.c || !e.p || [r.c, r.p, e.c, e.p].some(x => x.includes(':'))) { msg('Componente y punto no pueden estar vacíos ni contener ":"'); return; } f.resp = r; f.ref = e; commit('DOF actualizado'); };
+    ['prC', 'prP', 'prD', 'peC', 'peP', 'peD'].forEach(i => $(i).onchange = upd);
+    $('prN').onchange = e => { f.name = e.target.value; commit(); };
+    $('prU').onchange = e => { f.use = e.target.checked; commit(); };
+    $('prCol').onchange = e => { f.color = e.target.value; commit(); };
+    return;
+  }
+  if (same && (t === 'frf' || t === 'folder') || (frfs.length > 1)) {
+    const F = selFRFs();
+    const folderEd = t === 'folder' && ks.length === 1 ? (() => { const fo = P.folders.find(x => x.id === kId(ks[0])); return `<h3>Carpeta</h3><div class="pg"><label>Nombre</label><input type="text" id="pfN" value="${esc(fo.name)}"><label>Funciones</label><span class="v">${F.length} (${F.filter(f => f.use).length} en uso)</span></div>`; })() : '';
+    el.innerHTML = folderEd + `<h3>Edición múltiple · ${F.length} funciones</h3>${compList}<div class="pg">
+      <div class="sub">Respuesta</div>
+      <label>Componente</label><div class="row" style="gap:4px"><input type="text" id="mC" list="dlComp" style="flex:1" placeholder="(sin cambio)"><button class="b sm" id="mCb">Aplicar</button></div>
+      <label>Dirección</label><div class="row" style="gap:4px"><select id="mD" style="flex:1"><option value="">(sin cambio)</option>${dirOpts('')}</select><button class="b sm" id="mDb">Aplicar</button></div>
+      <label>Numerar puntos</label><div class="row" style="gap:4px"><input type="number" id="mN0" value="1" style="width:60px"><input type="number" id="mNs" value="1" style="width:50px" title="Incremento"><button class="b sm" id="mNb" title="Asigna nº de punto consecutivos en el orden del árbol">Aplicar</button></div>
+      <div class="sub">Referencia (excitación)</div>
+      <label>DOF</label><div class="row" style="gap:4px"><input type="text" id="mR" placeholder="COMP:PUNTO:±DIR" style="flex:1"><button class="b sm" id="mRb">Aplicar</button></div>
+      <div class="sub">Otros</div>
+      <label>Análisis</label><div class="row" style="gap:4px"><button class="b sm" id="mU1">Usar</button><button class="b sm" id="mU0">No usar</button></div>
+      <label>Mover a</label><div class="row" style="gap:4px"><select id="mF" style="flex:1"><option value="">(sin carpeta)</option>${P.folders.map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select><button class="b sm" id="mFb">Mover</button></div>
+    </div>`;
+    if ($('pfN')) $('pfN').onchange = e => { P.folders.find(x => x.id === kId(ks[0])).name = e.target.value; commit(); };
+    $('mCb').onclick = () => { const v = $('mC').value.trim(); if (!v || v.includes(':')) return; F.forEach(f => f.resp.c = v); commit('Componente asignado'); };
+    $('mDb').onclick = () => { const v = $('mD').value; if (!v) return; F.forEach(f => f.resp.d = v); commit('Dirección asignada'); };
+    $('mNb').onclick = () => { let n = +$('mN0').value, s = +$('mNs').value || 1; F.forEach(f => { f.resp.p = String(n); n += s; }); commit('Puntos numerados'); };
+    $('mRb').onclick = () => { const e = parseDof($('mR').value, F[0].ref); if (!e) { msg('Referencia no válida'); return; } F.forEach(f => f.ref = { ...e }); commit('Referencia asignada'); };
+    $('mU1').onclick = () => { F.forEach(f => f.fType === 4 && (f.use = true)); commit(); };
+    $('mU0').onclick = () => { F.forEach(f => f.use = false); commit(); };
+    $('mFb').onclick = () => { const v = $('mF').value || null; F.forEach(f => f.folder = v); commit('FRF movidas'); };
+    return;
+  }
+  if (same && t === 'comp' && ks.length === 1) {
+    const C = compByName(kId(ks[0])); if (!C) { el.innerHTML = ''; return; }
+    el.innerHTML = `<h3>Componente</h3><div class="pg"><label>Nombre</label><input type="text" id="pcN" value="${esc(C.name)}">
+      <label>Origen X Y Z</label><div class="dofed" style="grid-template-columns:1fr 1fr 1fr"><input type="number" step="any" id="pcX" value="${C.origin[0]}" style="width:auto"><input type="number" step="any" id="pcY" value="${C.origin[1]}" style="width:auto"><input type="number" step="any" id="pcZ" value="${C.origin[2]}" style="width:auto"></div>
+      <label>Color</label><input type="color" id="pcC" value="${C.color}" style="width:40px;height:22px;padding:0;border:0">
+      <label>Puntos</label><span class="v">${C.points.length}</span>
+      <label>FRF</label><span class="v">${P.frfs.filter(f => f.resp.c === C.name).length} respuestas en este componente</span></div>
+      <button class="b" id="pcE">Editar en Geometría</button>`;
+    $('pcN').onchange = e => { if (renameComp(C.name, e.target.value)) { S.sel.clear(); S.sel.add('comp:' + C.name); commit('Componente renombrado'); } else renderProps(); };
+    ['pcX', 'pcY', 'pcZ'].forEach((i, k) => $(i).onchange = e => { C.origin[k] = +e.target.value || 0; commit(); });
+    $('pcC').onchange = e => { C.color = e.target.value; commit(); };
+    $('pcE').onclick = () => { S.geoComp = C.name; showTab('geo'); };
+    return;
+  }
+  if (same && t === 'pt' && ks.length === 1) {
+    const [c, ...pp] = kId(ks[0]).split(':'), p = pp.join(':'), C = compByName(c), q = C?.points.find(x => x.id === p); if (!q) { el.innerHTML = ''; return; }
+    const g = pointGlobal(c, p), fr = P.frfs.filter(f => f.resp.c === c && f.resp.p === p);
+    el.innerHTML = `<h3>Punto ${esc(c)}:${esc(p)}</h3><div class="pg"><label>Nombre</label><input type="text" id="qN" value="${esc(p)}">
+      <label>Local X Y Z</label><div class="dofed" style="grid-template-columns:1fr 1fr 1fr"><input type="number" step="any" id="qX" value="${q.x}" style="width:auto"><input type="number" step="any" id="qY" value="${q.y}" style="width:auto"><input type="number" step="any" id="qZ" value="${q.z}" style="width:auto"></div>
+      <label>Global</label><span class="v">${g.map(v => +v.toFixed(5)).join(', ')}</span>
+      <label>Medidas</label><span class="v">${fr.length ? fr.map(f => f.resp.d).join(' ') : 'ninguna'}</span></div>`;
+    $('qN').onchange = e => { if (renamePoint(c, p, e.target.value)) { S.sel.clear(); S.sel.add(`pt:${c}:${e.target.value.trim()}`); commit('Punto renombrado'); } else renderProps(); };
+    ['qX', 'qY', 'qZ'].forEach((i, k) => $(i).onchange = e => { q['xyz'[k]] = +e.target.value || 0; commit(); });
+    return;
+  }
+  if (same && t === 'mode' && ks.length === 1 && S.modes) {
+    const i = +kId(ks[0]), m = S.modes[i];
+    el.innerHTML = `<h3>Modo ${i + 1}</h3><div class="pg"><label>f amortiguada</label><span class="v">${m.f.toFixed(3)} Hz</span><label>f natural</label><span class="v">${m.fn.toFixed(3)} Hz</span><label>ζ</label><span class="v">${(m.zeta * 100).toFixed(3)} %</span><label>MPC</label><span class="v">${m.mpc.toFixed(3)}</span><label>Masa modal</label><span class="v">${m.mm === null ? '–' : fmtV(m.mm) + ' kg'}</span></div><button class="b p" id="pmA">Animar</button>`;
+    $('pmA').onclick = () => animMode(i);
+    return;
+  }
+  if (t === 'lines') { el.innerHTML = `<h3>Líneas</h3><div class="pg"><label>Total</label><span class="v">${P.geo.lines.length}</span></div><button class="b" onclick="showTab('geo')">Editar en Geometría</button>`; return; }
+  if (t === 'stab') { el.innerHTML = `<h3>Estabilización</h3><div class="pg"><label>Banda</label><span class="v">${S.stab ? S.stab.band.map(v => v.toFixed(1)).join(' – ') + ' Hz' : '–'}</span><label>Orden máx.</label><span class="v">${S.stab ? S.stab.orders.length : '–'}</span><label>Polos sel.</label><span class="v">${P.ana.selPoles.length}</span></div>`; return; }
+  el.innerHTML = `<h3>Selección</h3><p class="hint">${ks.length} elementos seleccionados.</p>`;
+}
+
+// ====================================================================== menús
+function showMenu(items, x, y, parentEl) {
+  if (!parentEl) closeMenus();
+  const m = document.createElement('div'); m.className = 'menu';
+  items.forEach(it => {
+    if (it === '-') { m.insertAdjacentHTML('beforeend', '<div class="sep"></div>'); return; }
+    const d = document.createElement('div'); d.className = 'it' + (it.dis ? ' dis' : '') + (it.sub ? ' sub' : '');
+    d.innerHTML = `${it.check ? '<span class="ck">✓</span>' : ''}<span>${esc(it.label)}</span>${it.key ? `<span class="k">${it.key}</span>` : ''}`;
+    if (it.sub) d.onmouseenter = async () => { m.querySelectorAll(':scope ~ .menu.child').forEach(x => x.remove()); [...document.querySelectorAll('.menu.child')].forEach(x => x.remove()); const r = d.getBoundingClientRect(); const sub = typeof it.sub === 'function' ? await it.sub() : it.sub; const sm = showMenu(sub.length ? sub : [{ label: '(vacío)', dis: true }], r.right - 2, r.top - 4, m); sm.classList.add('child'); };
+    else { d.onmouseenter = () => { if (!m.classList.contains('child')) document.querySelectorAll('.menu.child').forEach(x => x.remove()); }; d.onclick = () => { closeMenus(); it.act && it.act(); }; }
+    m.appendChild(d);
+  });
+  document.body.appendChild(m);
+  const r = m.getBoundingClientRect();
+  m.style.left = Math.min(x, innerWidth - r.width - 4) + 'px'; m.style.top = Math.min(y, innerHeight - r.height - 4) + 'px';
+  return m;
+}
+function closeMenus() { document.querySelectorAll('.menu').forEach(m => m.remove()); document.querySelectorAll('#menubar .mi').forEach(m => m.classList.remove('open')); }
+document.addEventListener('mousedown', e => { if (!e.target.closest('.menu') && !e.target.closest('#menubar .mi')) closeMenus(); });
+const MENUS = {
+  archivo: () => [
+    { label: 'Nuevo proyecto', key: 'Ctrl+N', act: cmdNew },
+    { label: 'Abrir proyecto…', key: 'Ctrl+O', act: cmdOpen },
+    { label: 'Abrir reciente', sub: async () => ((await idbGet('recent')) || []).map((x, i) => ({ label: x.name, act: () => openRecent(i) })), dis: !FS },
+    '-',
+    { label: 'Guardar', key: 'Ctrl+S', act: () => saveProject(false) },
+    { label: 'Guardar como…', key: 'Ctrl+Mayús+S', act: () => saveProject(true) },
+    { label: 'Recuperar autoguardado…', act: recoverAutosave },
+    '-',
+    { label: 'Importar FRF o señales temporales (UNV)…', key: 'Ctrl+I', act: () => $('fileUNV').click() },
+    { label: 'Importar geometría (JSON / UNV)…', act: () => $('fileGeo').click() },
+    { label: 'Exportar geometría', sub: [{ label: 'JSON (.geo.json)…', act: exportGeoJSON }, { label: 'UNV (15 + 82)…', act: exportGeoUNV }] },
+    { label: 'Exportar resultados', dis: !S.modes, sub: [{ label: 'Modos CSV', act: expCSV }, { label: 'Modos UNV (15/82/55)', act: expUNV }, { label: 'FRF sintetizadas UNV 58', act: expSyn }] },
+    '-',
+    { label: 'Propiedades del proyecto…', act: projectProps },
+  ],
+  editar: () => [
+    { label: 'Deshacer', key: 'Ctrl+Z', act: undo, dis: S.hIdx <= 0 },
+    { label: 'Rehacer', key: 'Ctrl+Y', act: redo, dis: S.hIdx >= S.hist.length - 1 },
+    '-',
+    { label: 'Renombrar', key: 'F2', act: renameSelected, dis: !S.sel.size },
+    { label: 'Eliminar', key: 'Supr', act: deleteSelected, dis: !S.sel.size },
+    '-',
+    { label: 'Nueva carpeta de medidas', act: newFolder },
+    { label: 'Nuevo componente', act: newCompCmd },
+    '-',
+    { label: 'Seleccionar todas las FRF', key: 'Ctrl+A', act: selectAllFRF },
+    { label: 'Usar selección en el análisis', act: () => { selFRFs().forEach(f => f.fType === 4 && (f.use = true)); commit(); } },
+    { label: 'Excluir selección del análisis', act: () => { selFRFs().forEach(f => f.use = false); commit(); } },
+  ],
+  ver: () => [
+    ...[['geo', 'Geometría'], ['frf', 'FRF'], ['stab', 'Estabilización'], ['modes', 'Modos'], ['anim', 'Animación']].map(([t, l], i) => ({ label: l, key: 'Ctrl+' + (i + 1), check: S.tab === t, act: () => showTab(t) })),
+    '-',
+    { label: 'Expandir todo el árbol', act: () => { S.order.forEach(k => S.open.add(k)); P.geo.comps.forEach(c => S.open.add('comp:' + c.name)); P.folders.forEach(f => S.open.add('folder:' + f.id)); renderTree(); } },
+    { label: 'Contraer puntos', act: () => { P.geo.comps.forEach(c => S.open.delete('comp:' + c.name)); renderTree(); } },
+  ],
+  analisis: () => [
+    { label: 'Calcular estabilización (LSCF)', act: () => { showTab('stab'); setTimeout(runLSCF, 30); }, dis: !used().length },
+    { label: 'Autoseleccionar polos', act: autoSelect, dis: !S.stab },
+    { label: 'Calcular modos (LSFD)', act: () => runLSFD(), dis: !P.ana.selPoles.length || !S.stab },
+    '-',
+    { label: 'Crear puntos de geometría desde FRF', act: () => createPointsFromFRF(false) },
+  ],
+  ayuda: () => [{ label: 'Atajos de teclado y nomenclatura…', act: helpDlg }, { label: 'Acerca de…', act: () => dialog('Acerca de', '<p><b>Análisis modal experimental</b> · versión ' + APP_VERSION + '<br>Importación UNV 58/58b · LSCF (denominador común, dominio z) · LSFD con residuos · MAC/MPC · animación.</p><p class="hint">Todo se ejecuta en local en el navegador; los proyectos se guardan en ficheros .modal (JSON).</p>', [{ label: 'Cerrar', value: 1, primary: true }]) }],
+};
+document.querySelectorAll('#menubar .mi').forEach(mi => {
+  const open = () => { closeMenus(); mi.classList.add('open'); const r = mi.getBoundingClientRect(); showMenu(MENUS[mi.dataset.m](), r.left, r.bottom + 2); };
+  mi.addEventListener('mousedown', e => { e.preventDefault(); mi.classList.contains('open') ? closeMenus() : open(); });
+  mi.addEventListener('mouseenter', () => { if (document.querySelector('#menubar .mi.open') && !mi.classList.contains('open')) open(); });
+});
+function treeMenu(k) {
+  if (!S.sel.has(k)) { S.sel.clear(); S.sel.add(k); S.anchor = k; onSelect(); }
+  const t = kType(k);
+  const fol = P.folders.map(f => ({ label: f.name, act: () => { selFRFs().forEach(x => x.folder = f.id); commit('FRF movidas'); } }));
+  if (t === 'meas') return [{ label: 'Importar UNV…', act: () => $('fileUNV').click() }, { label: 'Nueva carpeta', act: newFolder }, '-', { label: 'Usar todas', act: () => { P.frfs.forEach(f => f.fType === 4 && (f.use = true)); commit(); } }, { label: 'No usar ninguna', act: () => { P.frfs.forEach(f => f.use = false); commit(); } }];
+  if (t === 'folder') return [{ label: 'Ver FRF', act: () => showTab('frf') }, { label: 'Importar UNV en esta carpeta…', act: () => { S.importFolder = kId(k); $('fileUNV').click(); } }, '-', { label: 'Renombrar', key: 'F2', act: renameSelected }, { label: 'Usar todas', act: () => { selFRFs().forEach(f => f.fType === 4 && (f.use = true)); commit(); } }, { label: 'No usar ninguna', act: () => { selFRFs().forEach(f => f.use = false); commit(); } }, '-', { label: 'Eliminar carpeta y funciones', key: 'Supr', act: deleteSelected }, { label: 'Eliminar carpeta (conservar funciones)', act: () => { const id = kId(k); P.frfs.forEach(f => { if (f.folder === id) f.folder = null; }); P.folders = P.folders.filter(f => f.id !== id); commit(); } }];
+  if (t === 'frf') return [{ label: 'Ver en gráfico', act: () => showTab('frf') }, { label: 'Renombrar DOF', key: 'F2', act: renameSelected }, '-', { label: 'Usar en análisis', act: () => { selFRFs().forEach(f => f.fType === 4 && (f.use = true)); commit(); } }, { label: 'Excluir del análisis', act: () => { selFRFs().forEach(f => f.use = false); commit(); } }, { label: 'Mover a carpeta', sub: [{ label: '(sin carpeta)', act: () => { selFRFs().forEach(x => x.folder = null); commit(); } }, ...fol] }, '-', { label: 'Eliminar', key: 'Supr', act: deleteSelected }];
+  if (t === 'geo') return [{ label: 'Nuevo componente', act: newCompCmd }, { label: 'Crear puntos desde FRF', act: () => createPointsFromFRF(false) }, '-', { label: 'Importar geometría…', act: () => $('fileGeo').click() }, { label: 'Exportar geometría JSON', act: exportGeoJSON }, { label: 'Exportar geometría UNV', act: exportGeoUNV }];
+  if (t === 'comp') return [{ label: 'Editar en Geometría', act: () => { S.geoComp = kId(k); showTab('geo'); } }, { label: 'Nuevo punto', act: () => { const C = compByName(kId(k)); C.points.push({ id: nextPointId(C), x: 0, y: 0, z: 0 }); commit('Punto añadido'); } }, { label: 'Renombrar', key: 'F2', act: renameSelected }, '-', { label: 'Eliminar componente', key: 'Supr', act: deleteSelected }];
+  if (t === 'pt') return [{ label: 'Renombrar', key: 'F2', act: renameSelected }, { label: 'Eliminar', key: 'Supr', act: deleteSelected }];
+  if (t === 'lines') return [{ label: 'Editar en Geometría', act: () => showTab('geo') }, { label: 'Borrar todas las líneas', act: async () => { if ((await dialog('Borrar líneas', `<p>¿Borrar las ${P.geo.lines.length} líneas?</p>`)).value) { P.geo.lines = []; commit(); } } }];
+  if (t === 'mode') return [{ label: 'Animar', act: () => animMode(+kId(k)) }];
+  if (t === 'stab') return [{ label: 'Abrir', act: () => showTab('stab') }];
+  if (t === 'proj') return [{ label: 'Renombrar', key: 'F2', act: renameSelected }, { label: 'Propiedades…', act: projectProps }];
+  return [];
+}
+async function projectProps() {
+  const r = await dialog('Propiedades del proyecto', `<div class="pg"><label>Nombre</label><input type="text" id="dn" value="${esc(P.name)}"><label>Descripción</label><textarea id="dd" style="min-height:80px">${esc(P.desc)}</textarea></div>`);
+  if (r.value) { P.name = r.el.querySelector('#dn').value.trim() || P.name; P.desc = r.el.querySelector('#dd').value; commit(); }
+}
+function helpDlg() {
+  dialog('Atajos y nomenclatura', `<table><tbody>
+    <tr><td>Ctrl+N / Ctrl+O / Ctrl+S / Ctrl+Mayús+S</td><td>Nuevo / Abrir / Guardar / Guardar como</td></tr>
+    <tr><td>Ctrl+I</td><td>Importar FRF desde UNV</td></tr><tr><td>Ctrl+Z / Ctrl+Y</td><td>Deshacer / Rehacer</td></tr>
+    <tr><td>F2</td><td>Renombrar (en una FRF: escribe el DOF)</td></tr><tr><td>Supr</td><td>Eliminar selección</td></tr>
+    <tr><td>Ctrl / Mayús + clic</td><td>Selección múltiple en el árbol</td></tr><tr><td>Espacio</td><td>Usar / excluir FRF seleccionadas</td></tr>
+    <tr><td>Ctrl+1…5</td><td>Cambiar de pestaña</td></tr><tr><td>Esc</td><td>Terminar creación de líneas</td></tr></tbody></table>
+    <p style="margin-top:12px"><b>DOF:</b> <code>COMPONENTE:PUNTO:±DIR</code>, p. ej. <code>MEMBRANA:3:+Z</code>. Al renombrar una FRF con F2 puedes escribir sólo <code>3:+Z</code> (mantiene el componente), sólo <code>+Z</code>, o respuesta y referencia separadas por <code>/</code>.</p>`, [{ label: 'Cerrar', value: 1, primary: true }]);
+}
+function newFolder() { const id = uid(); P.folders.push({ id, name: 'Nueva carpeta' }); S.open.add('meas'); S.sel.clear(); S.sel.add('folder:' + id); S.anchor = 'folder:' + id; commit('Carpeta creada'); setTimeout(renameSelected, 30); }
+function newCompCmd() { const C = addComp('C' + (P.geo.comps.length + 1)); S.geoComp = C.name; S.sel.clear(); S.sel.add('comp:' + C.name); S.anchor = 'comp:' + C.name; commit('Componente creado'); setTimeout(renameSelected, 30); }
+function selectAllFRF() { S.sel.clear(); P.frfs.forEach(f => S.sel.add('frf:' + f.id)); P.folders.forEach(f => S.open.add('folder:' + f.id)); S.open.add('meas'); onSelect(); }
+async function deleteSelected() {
+  const ks = [...S.sel]; if (!ks.length) return;
+  const fr = selOf('frf'), fo = selOf('folder'), cs = selOf('comp'), ps = selOf('pt');
+  const nF = new Set([...fr, ...P.frfs.filter(f => fo.includes(f.folder)).map(f => f.id)]).size;
+  const parts = []; if (nF) parts.push(nF + ' función(es)'); if (fo.length) parts.push(fo.length + ' carpeta(s)'); if (cs.length) parts.push(cs.length + ' componente(s)'); if (ps.length) parts.push(ps.length + ' punto(s)');
+  if (!parts.length) return;
+  const r = await dialog('Eliminar', `<p>¿Eliminar ${parts.join(', ')}?</p><p class="hint">Se puede deshacer con Ctrl+Z.</p>`, [{ label: 'Eliminar', value: 1, primary: true }, { label: 'Cancelar', value: null }]);
+  if (!r.value) return;
+  const del = new Set([...fr, ...P.frfs.filter(f => fo.includes(f.folder)).map(f => f.id)]);
+  P.frfs = P.frfs.filter(f => !del.has(f.id)); P.folders = P.folders.filter(f => !fo.includes(f.id));
+  cs.forEach(deleteComp);
+  const byC = {}; ps.forEach(k => { const [c, ...p] = k.split(':'); (byC[c] = byC[c] || []).push(p.join(':')); }); Object.entries(byC).forEach(([c, ids]) => deletePoints(c, ids));
+  S.sel.clear(); commit('Eliminado');
+}
+
+// ====================================================================== teclado
+document.addEventListener('keydown', e => {
+  if ($('dlgWrap').classList.contains('on') || $('impWrap').classList.contains('on')) return;
+  const inField = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+  const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey;
+  if (c && k === 'n') { e.preventDefault(); cmdNew(); }
+  else if (c && k === 'o') { e.preventDefault(); cmdOpen(); }
+  else if (c && k === 's') { e.preventDefault(); saveProject(e.shiftKey); }
+  else if (c && k === 'i') { e.preventDefault(); $('fileUNV').click(); }
+  else if (c && /^[1-5]$/.test(k)) { e.preventDefault(); showTab(['geo', 'frf', 'stab', 'modes', 'anim'][+k - 1]); }
+  else if (inField) return;
+  else if (c && k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+  else if (c && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); redo(); }
+  else if (c && k === 'a' && document.activeElement === tree) { e.preventDefault(); selectAllFRF(); }
+  else if (e.key === 'F2') { e.preventDefault(); renameSelected(); }
+  else if (e.key === 'Delete' && (document.activeElement === tree || document.activeElement === document.body)) { e.preventDefault(); deleteSelected(); }
+  else if (e.key === 'Escape') { if (S.lineMode) setLineMode(false); closeMenus(); }
+});
+document.querySelectorAll('#toolbar [data-a]').forEach(b => b.onclick = () => ({ new: cmdNew, open: cmdOpen, save: () => saveProject(false), importUNV: () => $('fileUNV').click(), undo, redo, newFolder, rename: renameSelected, delete: deleteSelected })[b.dataset.a]());
+
+// arrastrar ficheros a la ventana
+let dragDepth = 0;
+window.addEventListener('dragenter', e => { if (e.dataTransfer?.types.includes('Files')) { dragDepth++; $('dropHint').classList.add('on'); } });
+window.addEventListener('dragleave', e => { if (e.dataTransfer?.types.includes('Files') && --dragDepth <= 0) { dragDepth = 0; $('dropHint').classList.remove('on'); } });
+window.addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
+window.addEventListener('drop', async e => {
+  if (!e.dataTransfer?.files.length) return; e.preventDefault(); dragDepth = 0; $('dropHint').classList.remove('on');
+  const fs = [...e.dataTransfer.files]; const proj = fs.find(f => /\.modal$/i.test(f.name));
+  if (proj) { if (!await confirmSave()) return; try { loadProjectObj(deserialize(await proj.text()), proj.name, null); } catch (err) { msg('Error: ' + err.message); } return; }
+  importUNV(fs.filter(f => /\.(unv|uff|txt)$/i.test(f.name)), null);
+});
+
+// separadores redimensionables
+function splitter(el, onMove) { el.addEventListener('mousedown', e => { e.preventDefault(); el.classList.add('on'); const mv = ev => onMove(ev); const up = () => { el.classList.remove('on'); window.removeEventListener('mousemove', mv); window.removeEventListener('mouseup', up); Plot.all.forEach(p => p.visible() && p.draw()); }; window.addEventListener('mousemove', mv); window.addEventListener('mouseup', up); }); }
+splitter($('splitV'), e => document.documentElement.style.setProperty('--sbw', Math.max(200, Math.min(700, e.clientX)) + 'px'));
+splitter($('splitH'), e => { const r = $('side').getBoundingClientRect(); $('side').style.setProperty('--ph', Math.max(80, Math.min(r.height - 80, r.bottom - e.clientY)) + 'px'); });
+
+// ====================================================================== pestañas
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
+function showTab(t) {
+  S.tab = t;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + t));
+  requestAnimationFrame(renderTab);
+}
+function renderTab() {
+  const t = S.tab;
+  if (t === 'geo') renderGeo();
+  if (t === 'frf') drawFRF();
+  if (t === 'stab') { renderStabHead(); drawStab(); renderChips(); }
+  if (t === 'modes') renderModes();
+  if (t === 'anim') renderAnimList();
+}
+function pruneSel() {
+  for (const k of [...S.sel]) { const t = kType(k), id = kId(k); let ok = true;
+    if (t === 'frf') ok = !!frfById(id); else if (t === 'folder') ok = P.folders.some(f => f.id === id); else if (t === 'comp') ok = !!compByName(id);
+    else if (t === 'pt') { const [c, ...p] = id.split(':'); ok = !!compByName(c)?.points.some(q => q.id === p.join(':')); } else if (t === 'mode') ok = !!S.modes?.[+id];
+    if (!ok) S.sel.delete(k); }
+}
+function refreshAll() { pruneSel(); renderTree(); renderProps(); updateTitle(); renderTab(); }
+function updateTitle() {
+  const fn = S.fileName || P.name; document.title = (S.dirty ? '● ' : '') + fn + ' — Análisis modal';
+  $('stFile').textContent = (S.fileName || '(sin guardar)') + (S.dirty ? ' · modificado' : '');
+  $('stCount').textContent = `${P.frfs.length} funciones · ${used().length} en análisis · ${P.geo.comps.length} componentes · ${allPointKeys().length} puntos · ${P.geo.lines.length} líneas`;
+  document.querySelector('[data-a=undo]').disabled = S.hIdx <= 0; document.querySelector('[data-a=redo]').disabled = S.hIdx >= S.hist.length - 1;
+}
+
+// ====================================================================== gráficos
+class Plot {
+  static all = [];
+  constructor(cv, o = {}) {
+    cv.style.height = (+cv.getAttribute('height') || 300) + 'px';
+    this.cv = cv; this.o = Object.assign({ ylog: false, link: null, m: { l: 66, r: 14, t: 10, b: 32 } }, o);
+    if (o.y2) this.o.m.r = 52;
+    this.series = []; this.scatter = []; this.vlines = []; this.band = null;
+    this.xr = null; this.full = null; this.hover = null; this.drag = null;
+    Plot.all.push(this);
+    cv.addEventListener('mousedown', e => this.down(e));
+    window.addEventListener('mousemove', e => this.move(e));
+    window.addEventListener('mouseup', e => this.up(e));
+    cv.addEventListener('mouseleave', () => { this.hover = null; this.draw(); });
+    cv.addEventListener('dblclick', () => this.setX(null, true));
+    cv.addEventListener('wheel', e => this.wheel(e), { passive: false });
+    new ResizeObserver(() => this.visible() && this.draw()).observe(cv);
+  }
+  visible() { return this.cv.offsetParent !== null; }
+  set(d) { Object.assign(this, d); this.computeFull(); if (!this.xr || this.o.xy) this.xr = this.full ? [...this.full] : null; this.draw(); }
+  computeFull() {
+    let a = Infinity, b = -Infinity;
+    for (const s of this.series) if (s.x.length) { a = Math.min(a, s.x[0]); b = Math.max(b, s.x[s.x.length-1]); if (this.o.xy) for (const v of s.x) { a = Math.min(a, v); b = Math.max(b, v); } }
+    for (const s of this.scatter) for (const p of s.pts) { a = Math.min(a, p.x); b = Math.max(b, p.x); }
+    this.full = isFinite(a) && b > a ? [a, b] : null;
+    if (this.xr && this.full && !this.o.xy) { this.xr = [Math.max(this.xr[0], this.full[0]), Math.min(this.xr[1], this.full[1])]; if (this.xr[1] <= this.xr[0]) this.xr = [...this.full]; }
+  }
+  setX(r, prop) {
+    this.xr = r ? r : (this.full ? [...this.full] : null);
+    this.draw();
+    if (prop && this.o.link) Plot.all.forEach(p => p !== this && p.o.link === this.o.link && (p.xr = this.xr ? [...this.xr] : null, p.visible() && p.draw()));
+    this.o.onRange && this.o.onRange(this.xr);
+  }
+  geom() {
+    const dpr = window.devicePixelRatio || 1, w = this.cv.clientWidth, h = this.cv.clientHeight || +this.cv.getAttribute('height');
+    return { dpr, w, h, L: this.o.m.l, R: w - this.o.m.r, T: this.o.m.t, B: h - this.o.m.b };
+  }
+  yRange(axis) {
+    if (axis === 'y2' && this.o.y2Range) return this.o.y2Range;
+    if (axis !== 'y2' && this.o.yRange) return this.o.yRange;
+    const [x0, x1] = this.xr; let lo = Infinity, hi = -Infinity;
+    const log = axis !== 'y2' && this.o.ylog;
+    for (const s of this.series) {
+      if ((s.axis || 'y') !== axis) continue;
+      const n = s.x.length;
+      for (let i = 0; i < n; i++) {
+        if (!this.o.xy && (s.x[i] < x0 || s.x[i] > x1)) continue;
+        const v = s.y[i]; if (!isFinite(v) || (log && v <= 0)) continue;
+        if (v < lo) lo = v; if (v > hi) hi = v;
+      }
+    }
+    for (const s of this.scatter) if ((s.axis || 'y') === axis) for (const p of s.pts) { if (p.x < x0 || p.x > x1) continue; lo = Math.min(lo, p.y); hi = Math.max(hi, p.y); }
+    if (!isFinite(lo)) return log ? [1e-6, 1] : [0, 1];
+    if (log) { lo = Math.max(lo, hi * 1e-7); return [lo / 1.6, hi * 1.6]; }
+    if (hi === lo) { hi += 1; lo -= 1; }
+    const pad = (hi - lo) * 0.06; return [lo - pad, hi + pad];
+  }
+  draw() {
+    const cv = this.cv, g = this.geom(), ctx = cv.getContext('2d');
+    if (cv.width !== Math.round(g.w * g.dpr) || cv.height !== Math.round(g.h * g.dpr)) { cv.width = Math.round(g.w * g.dpr); cv.height = Math.round(g.h * g.dpr); }
+    ctx.setTransform(g.dpr, 0, 0, g.dpr, 0, 0);
+    ctx.fillStyle = css('--panel'); ctx.fillRect(0, 0, g.w, g.h);
+    ctx.font = '11px ' + css('--mono');
+    if (!this.xr) { ctx.fillStyle = css('--mute'); ctx.fillText('Sin datos', g.L + 10, g.T + 20); return; }
+    const [x0, x1] = this.xr, yr = this.yRange('y'), log = this.o.ylog;
+    const y2r = this.o.y2 ? this.yRange('y2') : null;
+    const X = x => g.L + (x - x0) / (x1 - x0) * (g.R - g.L);
+    const Yf = (r, lg) => v => { if (lg) { const a = Math.log10(r[0]), b = Math.log10(r[1]); return g.B - (Math.log10(Math.max(v, 1e-300)) - a) / (b - a) * (g.B - g.T); } return g.B - (v - r[0]) / (r[1] - r[0]) * (g.B - g.T); };
+    const Y = Yf(yr, log), Y2 = y2r ? Yf(y2r, false) : null;
+    this._t = { X, Y, Y2, g, yr, y2r };
+    // banda
+    if (this.band) { ctx.fillStyle = css('--sel'); const a = X(Math.max(this.band[0], x0)), b = X(Math.min(this.band[1], x1)); if (b > a) ctx.fillRect(a, g.T, b - a, g.B - g.T); }
+    // rejilla y ejes
+    ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--mute'); ctx.lineWidth = 1;
+    const xt = niceTicks(x0, x1, Math.max(3, Math.floor((g.R - g.L) / 90)));
+    ctx.textAlign = 'center';
+    for (const t of xt) { const x = Math.round(X(t)) + .5; ctx.beginPath(); ctx.moveTo(x, g.T); ctx.lineTo(x, g.B); ctx.stroke(); ctx.fillText(tickLbl(t, xt), x, g.B + 14); }
+    ctx.textAlign = 'right';
+    const yt = log ? logTicks(yr[0], yr[1]) : niceTicks(yr[0], yr[1], Math.max(4, Math.floor((g.B - g.T) / 40)));
+    for (const t of yt) { const y = Math.round(Y(t)) + .5; if (y < g.T - 1 || y > g.B + 1) continue; ctx.beginPath(); ctx.moveTo(g.L, y); ctx.lineTo(g.R, y); ctx.stroke(); ctx.fillText(log ? expLbl(t) : tickLbl(t, yt), g.L - 6, y + 4); }
+    if (y2r) { ctx.textAlign = 'left'; for (const t of niceTicks(y2r[0], y2r[1], 6)) { const y = Y2(t); if (y < g.T || y > g.B) continue; ctx.fillText(tickLbl(t, [0, 1]), g.R + 6, y + 4); } }
+    ctx.textAlign = 'center';
+    if (this.o.xlabel) ctx.fillText(this.o.xlabel, (g.L + g.R) / 2, g.h - 4);
+    ctx.save(); ctx.translate(12, (g.T + g.B) / 2); ctx.rotate(-Math.PI / 2); if (this.o.ylabel) ctx.fillText(this.o.ylabel, 0, 0); ctx.restore();
+    if (y2r && this.o.y2label) { ctx.save(); ctx.translate(g.w - 8, (g.T + g.B) / 2); ctx.rotate(Math.PI / 2); ctx.fillText(this.o.y2label, 0, 0); ctx.restore(); }
+    ctx.strokeStyle = css('--line'); ctx.strokeRect(g.L + .5, g.T + .5, g.R - g.L, g.B - g.T);
+    // contenido recortado
+    ctx.save(); ctx.beginPath(); ctx.rect(g.L, g.T, g.R - g.L, g.B - g.T); ctx.clip();
+    for (const v of this.vlines) { if (v.x < x0 || v.x > x1) continue; ctx.strokeStyle = v.color || css('--acc2'); ctx.globalAlpha = v.alpha ?? .5; ctx.setLineDash(v.dash || [3, 3]); ctx.beginPath(); ctx.moveTo(X(v.x), g.T); ctx.lineTo(X(v.x), g.B); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; if (v.label) { ctx.fillStyle = v.color || css('--acc2'); ctx.textAlign = 'left'; ctx.fillText(v.label, X(v.x) + 3, g.T + 11); } }
+    for (const s of this.series) this.drawSeries(ctx, s, s.axis === 'y2' ? Y2 : Y, X, g);
+    for (const s of this.scatter) {
+      const YY = s.axis === 'y2' ? Y2 : Y;
+      for (const p of s.pts) { if (p.x < x0 || p.x > x1) continue; const x = X(p.x), y = YY(p.y); ctx.fillStyle = p.color || s.color; ctx.strokeStyle = p.color || s.color;
+        const r = p.r || s.r || 3;
+        if (p.shape === 'ring') { ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 2, 0, 7); ctx.stroke(); }
+        else if (p.shape === 'x') { ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke(); }
+        else { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } }
+    }
+    ctx.restore();
+    // arrastre
+    if (this.drag && this.drag.moved) { ctx.fillStyle = css('--acc') + '22'; ctx.strokeStyle = css('--acc'); const a = Math.min(this.drag.x0, this.drag.x1), b = Math.max(this.drag.x0, this.drag.x1); ctx.fillRect(a, g.T, b - a, g.B - g.T); ctx.strokeRect(a + .5, g.T + .5, b - a, g.B - g.T); }
+    // cursor
+    if (this.hover && !this.o.xy) {
+      const hx = this.hover.x; ctx.strokeStyle = css('--mute'); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(hx), g.T); ctx.lineTo(X(hx), g.B); ctx.stroke(); ctx.setLineDash([]);
+      const lines = [this.o.xfmt ? this.o.xfmt(hx) : hx.toFixed(2) + ' Hz'];
+      for (const s of this.series.slice(0, 8)) { if (!s.label) continue; const i = nearestIdx(s.x, hx); if (i < 0) continue; lines.push([s.label, s.y[i]]); }
+      if (this.hover.extra) lines.push(this.hover.extra);
+      const tw = 10 + Math.max(...lines.map(l => ctx.measureText(typeof l === 'string' ? l : l[0] + '  ' + fmtV(l[1])).width));
+      let bx = X(hx) + 10; if (bx + tw > g.R) bx = X(hx) - tw - 10;
+      ctx.fillStyle = css('--panel') + 'ee'; ctx.strokeStyle = css('--line'); ctx.fillRect(bx, g.T + 6, tw, lines.length * 14 + 6); ctx.strokeRect(bx + .5, g.T + 6.5, tw, lines.length * 14 + 6);
+      ctx.textAlign = 'left';
+      lines.forEach((l, k) => { const s = this.series.filter(s => s.label)[k - 1]; ctx.fillStyle = (typeof l === 'string') ? css('--ink') : (s ? s.color : css('--ink')); ctx.fillText(typeof l === 'string' ? l : l[0] + '  ' + fmtV(l[1]), bx + 5, g.T + 19 + k * 14); });
+    }
+  }
+  drawSeries(ctx, s, Y, X, g) {
+    const [x0, x1] = this.xr, n = s.x.length;
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 1.1; ctx.globalAlpha = s.alpha ?? 1; ctx.setLineDash(s.dash || []);
+    ctx.beginPath();
+    if (this.o.xy) { for (let i = 0; i < n; i++) { const x = X(s.x[i]), y = Y(s.y[i]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); ctx.globalAlpha = 1; ctx.setLineDash([]); return; }
+    let i0 = Math.max(0, lowerBound(s.x, x0) - 1), i1 = Math.min(n - 1, lowerBound(s.x, x1) + 1);
+    const cnt = i1 - i0 + 1, wpx = g.R - g.L;
+    const clamp = v => Math.max(-1e5, Math.min(1e5, v));
+    if (cnt > wpx * 3) {
+      let col = -1, mn = 0, mx = 0, first = true;
+      for (let i = i0; i <= i1; i++) {
+        const v = s.y[i]; if (!isFinite(v)) continue;
+        const c = Math.floor(X(s.x[i]));
+        if (c !== col) { if (col >= 0) { if (first) { ctx.moveTo(col, clamp(Y(mn))); first = false; } ctx.lineTo(col, clamp(Y(mn))); ctx.lineTo(col, clamp(Y(mx))); } col = c; mn = mx = v; }
+        else { if (v < mn) mn = v; if (v > mx) mx = v; }
+      }
+      if (col >= 0) { ctx.lineTo(col, clamp(Y(mn))); ctx.lineTo(col, clamp(Y(mx))); }
+    } else {
+      let pen = false;
+      for (let i = i0; i <= i1; i++) { const v = s.y[i]; if (!isFinite(v) || (this.o.ylog && s.axis !== 'y2' && v <= 0)) { pen = false; continue; } const x = X(s.x[i]), y = clamp(Y(v)); pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; }
+    }
+    ctx.stroke(); ctx.globalAlpha = 1; ctx.setLineDash([]);
+  }
+  pos(e) { const r = this.cv.getBoundingClientRect(); return { px: e.clientX - r.left, py: e.clientY - r.top }; }
+  inv(px, py) { const t = this._t; if (!t) return null; const { g } = t; const x = this.xr[0] + (px - g.L) / (g.R - g.L) * (this.xr[1] - this.xr[0]); return { x, inside: px >= g.L && px <= g.R && py >= g.T && py <= g.B }; }
+  down(e) { if (!this.xr || this.o.xy) return; const { px, py } = this.pos(e); const q = this.inv(px, py); if (!q || !q.inside) return; this.drag = { x0: px, x1: px, py, moved: false }; e.preventDefault(); }
+  move(e) {
+    if (!this.xr) return;
+    const { px, py } = this.pos(e);
+    if (this.drag) { this.drag.x1 = Math.max(this._t.g.L, Math.min(this._t.g.R, px)); if (Math.abs(this.drag.x1 - this.drag.x0) > 4) this.drag.moved = true; this.draw(); return; }
+    if (e.target !== this.cv) return;
+    const q = this.inv(px, py);
+    this.hover = q && q.inside ? { x: q.x, px, py } : null;
+    if (this.hover && this.o.onHover) this.hover.extra = this.o.onHover(px, py, this);
+    this.draw();
+  }
+  up(e) {
+    if (!this.drag) return;
+    const d = this.drag; this.drag = null;
+    if (d.moved) { const a = this.inv(Math.min(d.x0, d.x1), d.py).x, b = this.inv(Math.max(d.x0, d.x1), d.py).x; this.setX([a, b], true); }
+    else if (this.o.onClick) { this.o.onClick(d.x0, d.py, this); }
+    this.draw();
+  }
+  wheel(e) {
+    if (!this.xr || this.o.xy) return; e.preventDefault();
+    const { px, py } = this.pos(e); const q = this.inv(px, py); if (!q) return;
+    const k = e.deltaY > 0 ? 1.25 : 0.8; let a = q.x - (q.x - this.xr[0]) * k, b = q.x + (this.xr[1] - q.x) * k;
+    if (this.full) { a = Math.max(a, this.full[0]); b = Math.min(b, this.full[1]); }
+    if (b - a > 1e-9) this.setX([a, b], true);
+  }
+}
+function lowerBound(a, v) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; a[m] < v ? lo = m + 1 : hi = m; } return lo; }
+function nearestIdx(a, v) { if (!a.length) return -1; let i = lowerBound(a, v); if (i >= a.length) i = a.length - 1; if (i > 0 && Math.abs(a[i - 1] - v) < Math.abs(a[i] - v)) i--; return i; }
+function niceTicks(a, b, n) { const span = b - a; if (!(span > 0)) return [a]; const step0 = span / n, mag = 10 ** Math.floor(Math.log10(step0)); const st = [1, 2, 2.5, 5, 10].map(k => k * mag).find(s => s >= step0) || 10 * mag; const out = []; for (let t = Math.ceil(a / st) * st; t <= b + st * 1e-9; t += st) out.push(Math.abs(t) < st * 1e-9 ? 0 : t); return out; }
+function logTicks(a, b) { const out = []; for (let e = Math.floor(Math.log10(a)); e <= Math.ceil(Math.log10(b)); e++) out.push(10 ** e); return out.length > 1 ? out : [a, b]; }
+function tickLbl(t, ts) { const st = ts.length > 1 ? Math.abs(ts[1] - ts[0]) : 1; const d = Math.max(0, -Math.floor(Math.log10(st) + 1e-9)); return Math.abs(t) >= 1e5 || (Math.abs(t) < 1e-3 && t !== 0) ? t.toExponential(1) : t.toFixed(Math.min(d, 6)); }
+function expLbl(t) { const e = Math.round(Math.log10(t)); return e === 0 ? '1' : '1e' + e; }
+function fmtV(v) { return !isFinite(v) ? '–' : (Math.abs(v) >= 1e4 || (Math.abs(v) < 1e-2 && v !== 0)) ? v.toExponential(3) : v.toFixed(3); }
+
+
+
+// ====================================================================== PROCESADO DE IMPACTOS (señales temporales → FRF)
+const IMP_DEF = { trigMode: 'pct', trig: 10, slope: '+', pre: 5, lines: 1600, fw: 5, expOn: true, expEnd: 10, expF: true, offset: true, est: 'H1', dh: 20, fsel: '__file', mk: true };
+const LINES = [100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600];
+const isTimeFn = d => d.fType === 1 || /^(s|sec|seg)$/i.test((d.xUnit || '').trim());
+
+function fftInPlace(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang), h = len >> 1;
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let j = 0; j < h; j++) {
+        const a = i + j, b = a + h, tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      }
+    }
+  }
+}
+function impGeom(F, prm) { const N = Math.round(prm.lines * 2.56), pre = Math.round(prm.pre / 100 * N), fw = Math.max(2, Math.round(prm.fw / 100 * N)); return { N, pre, fw, T: N / F.fs, df: F.fs / N }; }
+function impInitFile(s) {
+  const chans = s.chans, dt = chans[0].df, len = Math.min(...chans.map(c => c.n));
+  const forceLike = c => /^(n|kn|lbf|lb|kgf)$/i.test((c.yUnit || '').trim()) || c.ySpec === 13 || /hammer|martillo|force|fuerza|impact|golpe/i.test(c.id1 + ' ' + c.yLabel);
+  let ref = chans.findIndex(forceLike); if (ref < 0) ref = 0;
+  return { name: s.name, chans, dt, fs: 1 / dt, len, t0: chans[0].f[0], ref, resp: new Set(chans.map((_, i) => i).filter(i => i !== ref)), over: new Map(), impacts: [], sameDt: chans.every(c => Math.abs(c.df - dt) < dt * 1e-6) };
+}
+function detectImpacts(F, prm) {
+  const x = F.chans[F.ref].re, n = F.len, s = prm.slope === '-' ? -1 : 1, { N, pre, fw } = impGeom(F, prm);
+  let mx = 0; for (let i = 0; i < n; i++) { const v = s * x[i]; if (v > mx) mx = v; }
+  const L = prm.trigMode === 'pct' ? prm.trig / 100 * mx : Math.abs(prm.trig);
+  F.level = s * L; F.max = mx;
+  const imps = []; let last = -1e15;
+  for (let i = 1; i < n && imps.length < 2000; i++) {
+    if (!(s * x[i] >= L && s * x[i - 1] < L && i - last > fw)) continue;
+    last = i;
+    let pk = 0, ip = i; for (let j = i; j < Math.min(n, i + fw); j++) if (s * x[j] > pk) { pk = s * x[j]; ip = j; }
+    const start = i - pre, end = start + N; let status = 'ok';
+    if (start < 0 || end > n) status = 'incompleto';
+    else {
+      let pe = ip; while (pe < end && s * x[pe] > 0.05 * pk) pe++; pe += 2;
+      let m2 = 0; for (let j = pe; j < end; j++) { const v = Math.abs(x[j]); if (v > m2) m2 = v; }
+      if (m2 > prm.dh / 100 * pk) status = 'doble';
+    }
+    const ov = F.over.get(i);
+    imps.push({ i, ip, pk: s * pk, start, status, use: status === 'incompleto' ? false : (ov !== undefined ? ov : status === 'ok') });
+  }
+  F.impacts = imps;
+}
+function impWindows(F, prm) {
+  const { N, pre, fw } = impGeom(F, prm), wF = new Float64Array(N), wE = new Float64Array(N), tp = Math.max(1, Math.round(fw * 0.25));
+  for (let n = 0; n < N; n++) wF[n] = n < pre + fw ? 1 : n < pre + fw + tp ? 0.5 * (1 + Math.cos(Math.PI * (n - pre - fw) / tp)) : 0;
+  const tau = prm.expOn ? (N - pre) / F.fs / (-Math.log(Math.max(1e-6, Math.min(0.999, prm.expEnd / 100)))) : 0;
+  for (let n = 0; n < N; n++) wE[n] = !prm.expOn || n < pre ? 1 : Math.exp(-(n - pre) / F.fs / tau);
+  return { wF, wE, tau };
+}
+function impBlock(sig, start, N, pre, offset) {
+  const b = new Float64Array(N); for (let n = 0; n < N; n++) b[n] = sig[start + n];
+  if (offset && pre >= 4) { let m = 0; for (let n = 0; n < pre; n++) m += b[n]; m /= pre; for (let n = 0; n < N; n++) b[n] -= m; }
+  return b;
+}
+function computeImpactFRFs(F, prm, chIdx) {
+  const { N, pre } = impGeom(F, prm), { wF, wE, tau } = impWindows(F, prm), L = prm.lines, K = L + 1;
+  const use = F.impacts.filter(m => m.use && m.status !== 'incompleto');
+  const Gff = new Float64Array(K), acc = chIdx.map(() => ({ Gxx: new Float64Array(K), Sr: new Float64Array(K), Si: new Float64Array(K) }));
+  const xf = F.chans[F.ref].re;
+  for (const m of use) {
+    const fr = impBlock(xf, m.start, N, pre, prm.offset), fi = new Float64Array(N);
+    for (let n = 0; n < N; n++) fr[n] *= wF[n] * (prm.expF ? wE[n] : 1);
+    fftInPlace(fr, fi);
+    for (let k = 0; k < K; k++) Gff[k] += fr[k] * fr[k] + fi[k] * fi[k];
+    chIdx.forEach((c, q) => {
+      const yr = impBlock(F.chans[c].re, m.start, N, pre, prm.offset), yi = new Float64Array(N);
+      for (let n = 0; n < N; n++) yr[n] *= wE[n];
+      fftInPlace(yr, yi);
+      const A = acc[q];
+      for (let k = 0; k < K; k++) { A.Gxx[k] += yr[k] * yr[k] + yi[k] * yi[k]; A.Sr[k] += yr[k] * fr[k] + yi[k] * fi[k]; A.Si[k] += yi[k] * fr[k] - yr[k] * fi[k]; } // X·conj(F)
+    });
+  }
+  const f = Float64Array.from({ length: K }, (_, k) => k * F.fs / N);
+  const out = chIdx.map((c, q) => {
+    const A = acc[q], re = new Float64Array(K), im = new Float64Array(K), coh = new Float64Array(K);
+    for (let k = 0; k < K; k++) {
+      const s2 = A.Sr[k] * A.Sr[k] + A.Si[k] * A.Si[k], g = Gff[k] * A.Gxx[k];
+      coh[k] = g > 0 ? Math.min(1, s2 / g) : 0;
+      let hr = Gff[k] > 0 ? A.Sr[k] / Gff[k] : 0, hi = Gff[k] > 0 ? A.Si[k] / Gff[k] : 0; // H1
+      if (prm.est === 'H2' && s2 > 0) { const sc = A.Gxx[k] * Gff[k] / s2; hr *= sc; hi *= sc; } // H2 = H1/γ²
+      else if (prm.est === 'Hv' && coh[k] > 0) { const sc = 1 / Math.sqrt(coh[k]); hr *= sc; hi *= sc; } // |Hv| = sqrt(|H1||H2|)
+      re[k] = hr; im[k] = hi;
+    }
+    return { ch: c, re, im, coh };
+  });
+  return { f, out, nAvg: use.length, tau };
+}
+
+// ---------------------------------------------------------------- asistente
+const W = { files: [], cur: 0, prm: null, sel: 0, prev: 0, resolve: null, tmr: 0 };
+const pI1 = new Plot($('pI1'), { xlabel: 'Tiempo (s)', ylabel: 'Fuerza', xfmt: t => t.toFixed(4) + ' s', link: 'imp1', onClick: (px, py, p) => impToggleAt(p.inv(px, py).x) });
+const pI2 = new Plot($('pI2'), { xlabel: 'Tiempo en el bloque (s)', ylabel: 'Normalizado', xfmt: t => (t * 1000).toFixed(2) + ' ms', yRange: [-1.15, 1.15] });
+const pI3 = new Plot($('pI3'), { ylog: true, xlabel: 'Frecuencia (Hz)', ylabel: 'FRF', link: 'imp3' });
+const pI4 = new Plot($('pI4'), { xlabel: 'Frecuencia (Hz)', ylabel: 'Coherencia', link: 'imp3', yRange: [0, 1.05] });
+function impactWizard(sets) {
+  return new Promise(res => {
+    W.resolve = res; W.files = sets.map(impInitFile); W.cur = 0; W.sel = 0;
+    W.prm = Object.assign({}, IMP_DEF, P.imp || {});
+    W.prm.comp = P.geo.comps[0]?.name || W.prm.comp || 'C1';
+    const minLen = Math.min(...W.files.map(F => F.len));
+    const valid = LINES.filter(l => l * 2.56 <= minLen);
+    if (!valid.length) { msg('Señales demasiado cortas para procesar'); res(null); return; }
+    if (!valid.includes(W.prm.lines)) W.prm.lines = valid.filter(l => l * 2.56 <= minLen / 2).pop() || valid[0];
+    $('iLines').innerHTML = valid.map(l => `<option value="${l}">${l}</option>`).join('');
+    for (const [k, v] of Object.entries(W.prm)) { const e = $('i_' + k); if (!e) continue; e.type === 'checkbox' ? e.checked = v : e.value = v; }
+    $('i_fsel').innerHTML = `<option value="__file">Una carpeta por fichero</option><option value="__root">Sin carpeta</option>` + P.folders.map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('');
+    $('i_fsel').value = W.prm.fsel && (W.prm.fsel.startsWith('__') || P.folders.some(f => f.id === W.prm.fsel)) ? W.prm.fsel : '__file';
+    $('iLines').value = W.prm.lines;
+    $('dlComp2').innerHTML = P.geo.comps.map(c => `<option>${esc(c.name)}</option>`).join('');
+    $('impWrap').classList.add('on');
+    [pI1, pI2, pI3, pI4].forEach(p => p.xr = null);
+    impUpdate(true);
+  });
+}
+document.querySelectorAll('#impWrap [id^=i_], #iLines').forEach(e => e.addEventListener('change', () => {
+  const k = e.id === 'iLines' ? 'lines' : e.id.slice(2);
+  W.prm[k] = e.type === 'checkbox' ? e.checked : (e.type === 'number' || k === 'lines') ? +e.value : e.value;
+  if (k === 'lines') { pI2.xr = null; pI3.xr = null; pI4.xr = null; }
+  impUpdate();
+}));
+$('iSel').onchange = e => { W.sel = +e.target.value; impDraw(); };
+$('iPrev').onchange = e => { W.prev = +e.target.value; impDraw(); };
+$('iCancel').onclick = () => impClose(null);
+$('iAll').onclick = () => { const F = W.files[W.cur]; F.impacts.forEach(m => { if (m.status !== 'incompleto') F.over.set(m.i, true); }); impUpdate(); };
+$('iOk').onclick = () => { const F = W.files[W.cur]; F.over.clear(); impUpdate(); };
+$('iGo').onclick = impGenerate;
+function impClose(v) { $('impWrap').classList.remove('on'); const r = W.resolve; W.resolve = null; W.files = []; r && r(v); }
+document.addEventListener('keydown', e => { if ($('impWrap').classList.contains('on') && e.key === 'Escape' && !$('dlgWrap').classList.contains('on')) impClose(null); });
+function impUpdate(first) {
+  for (const F of W.files) detectImpacts(F, W.prm);
+  const F = W.files[W.cur], g = impGeom(F, W.prm);
+  $('iInfo').innerHTML = `N = ${Math.round(W.prm.lines * 2.56)} muestras · T = ${fmt(g.T, 4)} s · Δf = ${fmt(g.df, 4)} Hz · f máx = ${fmt(W.prm.lines * g.df, 5)} Hz`;
+  $('iFwMs').textContent = `= ${fmt(g.fw / F.fs * 1000, 3)} ms`;
+  $('iTrigU').textContent = W.prm.trigMode === 'pct' ? '% del máx.' : (F.chans[F.ref].yUnit || '');
+  // tabla ficheros
+  $('iFiles').innerHTML = W.files.map((G, k) => { const a = G.impacts.filter(m => m.use).length; return `<tr class="clk ${k === W.cur ? 'sel' : ''}" data-k="${k}"><td>${esc(G.name)}</td><td class="n">${fmt(G.fs, 5)}</td><td class="n">${fmt(G.len * G.dt, 4)} s</td><td class="n" style="color:${a ? 'var(--acc)' : 'var(--warn)'}">${a}/${G.impacts.length}</td></tr>`; }).join('');
+  $('iFiles').querySelectorAll('tr').forEach(tr => tr.onclick = () => { W.cur = +tr.dataset.k; W.sel = 0; pI1.xr = null; impUpdate(); });
+  // canales
+  $('iChTitle').textContent = F.name;
+  $('iChans').innerHTML = F.chans.map((c, i) => `<tr><td><input type="radio" name="iref" ${i === F.ref ? 'checked' : ''} data-r="${i}"></td><td><input type="checkbox" ${F.resp.has(i) ? 'checked' : ''} ${i === F.ref ? 'disabled' : ''} data-c="${i}"></td><td title="${esc(c.id1)}">${esc(c.id1.slice(0, 22))}</td><td>${esc(c.yUnit)}</td><td style="font-family:var(--mono)">${c.respNode}:${unvDir(c.respDir)}</td></tr>`).join('');
+  $('iChans').querySelectorAll('[data-r]').forEach(e => e.onchange = () => { F.ref = +e.dataset.r; F.resp.delete(F.ref); F.over.clear(); pI1.xr = null; impUpdate(); });
+  $('iChans').querySelectorAll('[data-c]').forEach(e => e.onchange = () => { e.checked ? F.resp.add(+e.dataset.c) : F.resp.delete(+e.dataset.c); impUpdate(); });
+  // selectores
+  $('iSel').innerHTML = F.impacts.map((m, k) => `<option value="${k}">#${k + 1} · ${fmt(F.t0 + m.i * F.dt, 5)} s · ${m.status}${m.use ? '' : ' (descartado)'}</option>`).join('');
+  if (W.sel >= F.impacts.length) W.sel = 0; $('iSel').value = W.sel;
+  const R = [...F.resp]; if (!R.includes(W.prev)) W.prev = R[0] ?? -1;
+  $('iPrev').innerHTML = R.map(i => `<option value="${i}">${esc(F.chans[i].id1.slice(0, 30))} (${F.chans[i].respNode}:${unvDir(F.chans[i].respDir)})</option>`).join('');
+  $('iPrev').value = W.prev;
+  const tot = W.files.reduce((s, G) => s + G.impacts.filter(m => m.use).length, 0), nfrf = W.files.reduce((s, G) => s + (G.impacts.some(m => m.use) ? G.resp.size : 0), 0);
+  $('iSum').textContent = `${W.files.length} fichero(s) · ${tot} impactos aceptados · se generarán ${nfrf} FRF` + (W.files.some(G => !G.sameDt) ? ' · ⚠ canales con distinta frecuencia de muestreo' : '');
+  $('iGo').disabled = !nfrf;
+  impDraw();
+}
+function impDraw() {
+  const F = W.files[W.cur]; if (!F) return;
+  const ch = F.chans[F.ref], t = ch.f.subarray(0, F.len), { N, pre } = impGeom(F, W.prm), m = F.impacts[W.sel];
+  pI1.o.ylabel = `Fuerza (${ch.yUnit})`;
+  pI1.set({ series: [{ x: t, y: ch.re.subarray(0, F.len), color: css('--ink'), width: 1, label: ch.id1.slice(0, 16) }, { x: [t[0], t[F.len - 1]], y: [F.level, F.level], color: css('--acc2'), dash: [5, 4], width: 1 }],
+    vlines: F.impacts.map((q, k) => ({ x: t[q.i], color: q.use ? css('--acc') : css('--warn'), alpha: .9, dash: q.use ? [] : [3, 3], label: String(k + 1) + (q.status !== 'ok' ? ' ' + q.status : '') })),
+    band: m && m.start >= 0 ? [t[Math.max(0, m.start)], t[Math.min(F.len - 1, m.start + N)]] : null });
+  if (!m || m.status === 'incompleto') { pI2.set({ series: [] }); } else {
+    const { wF, wE } = impWindows(F, W.prm), tb = Float64Array.from({ length: N }, (_, n) => (n - pre) / F.fs);
+    const fb = impBlock(ch.re, m.start, N, pre, W.prm.offset); let mf = 0; fb.forEach(v => mf = Math.max(mf, Math.abs(v)));
+    const S2 = [{ x: tb, y: fb.map(v => v / (mf || 1)), color: css('--acc2'), label: 'fuerza' }, { x: tb, y: wF, color: css('--acc2'), dash: [4, 3], width: 1, label: 'v. fuerza' }];
+    if (W.prev >= 0) { const yb = impBlock(F.chans[W.prev].re, m.start, N, pre, W.prm.offset); let my = 0; yb.forEach(v => my = Math.max(my, Math.abs(v))); S2.unshift({ x: tb, y: yb.map((v, n) => v / (my || 1)), color: css('--acc'), label: 'respuesta', alpha: .85 }); }
+    if (W.prm.expOn) S2.push({ x: tb, y: wE, color: css('--acc'), dash: [4, 3], width: 1, label: 'v. exp.' });
+    pI2.set({ series: S2 });
+  }
+  if (W.prev >= 0 && F.impacts.some(q => q.use)) {
+    const r = computeImpactFRFs(F, W.prm, [W.prev]), o = r.out[0], c = F.chans[W.prev];
+    pI3.o.ylabel = `|${W.prm.est}| (${c.yUnit}/${ch.yUnit})`;
+    pI3.set({ series: [{ x: r.f, y: o.re.map((a, k) => Math.hypot(a, o.im[k])), color: css('--acc'), label: W.prm.est }] });
+    pI4.set({ series: [{ x: r.f, y: o.coh, color: '#5560c9', label: 'γ²' }] });
+    $('iAvg').textContent = `${r.nAvg} promedios` + (r.tau ? ` · τ exp = ${fmt(r.tau, 3)} s (Δζ a 100 Hz ≈ ${fmt(100 / (2 * Math.PI * 100 * r.tau), 2)} %)` : '');
+  } else { pI3.set({ series: [] }); pI4.set({ series: [] }); $('iAvg').textContent = 'Sin impactos aceptados'; }
+}
+function impToggleAt(tx) {
+  const F = W.files[W.cur]; if (!F || !F.impacts.length) return;
+  let best = 0, bd = Infinity; F.impacts.forEach((m, k) => { const d = Math.abs(F.t0 + m.i * F.dt - tx); if (d < bd) { bd = d; best = k; } });
+  const m = F.impacts[best]; W.sel = best;
+  if (m.status !== 'incompleto') F.over.set(m.i, !m.use);
+  impUpdate();
+}
+function impGenerate() {
+  const prm = W.prm, sets = [];
+  for (const F of W.files) {
+    const R = [...F.resp]; if (!R.length || !F.impacts.some(m => m.use)) continue;
+    const r = computeImpactFRFs(F, prm, R), refc = F.chans[F.ref];
+    const desc = `${prm.est} · ${r.nAvg} imp. · ${prm.lines} líneas · v.fuerza ${prm.fw}%` + (prm.expOn ? ` · exp ${prm.expEnd}%` : '');
+    sets.push({ name: F.name, u: { nodes: [], lines: [], frfs: r.out.map(o => { const c = F.chans[o.ch]; return {
+      fType: 4, typeName: 'FRF', complex: true, respNode: c.respNode, respDir: c.respDir || 1, refNode: refc.respNode, refDir: refc.respDir || 1,
+      f: r.f, re: o.re, im: o.im, coh: o.coh, n: r.f.length, df: r.f[1], yUnit: c.yUnit, dUnit: refc.yUnit, yLabel: c.yLabel, ySpec: c.ySpec, dSpec: 13,
+      id1: c.id1, id2: desc, date: c.date, src: { type: 'impacto', est: prm.est, nAvg: r.nAvg, lines: prm.lines, fs: F.fs, fw: prm.fw, pre: prm.pre, expEnd: prm.expOn ? prm.expEnd : null, expTau: r.tau || 0 } }; }) } });
+  }
+  const { fsel, mk } = prm, comp = ($('i_comp').value || 'C1').trim();
+  P.imp = Object.assign({}, prm); delete P.imp.comp;
+  impClose({ sets, comp, fsel, mk });
+}
+
+// ====================================================================== FRF
+const pF1 = new Plot($('pF1'), { ylog: true, link: 'frf', xlabel: 'Frecuencia (Hz)' });
+const pF2 = new Plot($('pF2'), { link: 'frf', xlabel: 'Frecuencia (Hz)', yRange: [-180, 180] });
+const pF3 = new Plot($('pF3'), { link: 'frf', xlabel: 'Frecuencia (Hz)', ylabel: 'Coherencia', yRange: [0, 1.05] });
+pF3.cv.style.display = 'none';
+function drawCoh(U, vl) {
+  const C = U.filter(d => DATA.get(d.id)?.coh);
+  pF3.cv.style.display = C.length && $('frfView').value !== 'ny' ? '' : 'none';
+  if (C.length) pF3.set({ series: C.map(d => ({ x: DATA.get(d.id).f, y: DATA.get(d.id).coh, color: d.color, label: dofStr(d.resp) })), vlines: vl || [] });
+}
+$('frfView').onchange = drawFRF; $('frfScale').onchange = drawFRF;
+let nyRange = null;
+function shownFRFs() { const s = selFRFs(); return (s.length ? s : used()).slice(0, 40); }
+function drawFRF() {
+  const view = $('frfView').value, sc = $('frfScale').value, U = shownFRFs().filter(f => DATA.has(f.id));
+  $('frfWhich').textContent = selFRFs().length ? `Mostrando ${U.length} función(es) seleccionadas en el árbol` : `Mostrando las ${U.length} funciones en uso (selecciona en el árbol para ver otras)`;
+  const unit = U[0] ? `${U[0].yUnit}/${U[0].dUnit}` : '';
+  $('legF').innerHTML = U.map(d => `<span><i style="background:${d.color}"></i>${esc(dofStr(d.resp))} / ${esc(dofStr(d.ref))}</span>`).join('');
+  const lab = d => dofStr(d.resp);
+  if (view === 'ny') {
+    const r = pF1.xr && !pF1.o.xy ? pF1.xr : nyRange; nyRange = r;
+    pF1.o.xy = true; pF1.o.ylog = false; pF1.o.ylabel = 'Imag (' + unit + ')'; pF1.o.xlabel = 'Real (' + unit + ')';
+    pF1.set({ series: U.map(d => { const D = DATA.get(d.id), i0 = r ? lowerBound(D.f, r[0]) : 0, i1 = r ? lowerBound(D.f, r[1]) : d.n; return { x: D.re.slice(i0, i1), y: D.im.slice(i0, i1), color: d.color }; }), scatter: [], vlines: [] });
+    pF2.cv.style.display = 'none'; pF3.cv.style.display = 'none'; return;
+  }
+  pF2.cv.style.display = '';
+  if (pF1.o.xy) { pF1.o.xy = false; pF1.xr = nyRange; pF1.o.xlabel = 'Frecuencia (Hz)'; }
+  const vl = S.modes ? S.modes.map((m, i) => ({ x: m.f, label: String(i + 1), alpha: .3 })) : [];
+  if (view === 'mp') {
+    pF1.o.ylog = sc === 'log'; pF1.o.ylabel = sc === 'db' ? 'Magnitud (dB ref 1)' : 'Magnitud (' + unit + ')';
+    pF1.set({ series: U.map(d => { const D = DATA.get(d.id); const m = D.re.map((a, i) => Math.hypot(a, D.im[i])); return { x: D.f, y: sc === 'db' ? m.map(v => 20 * Math.log10(v || 1e-30)) : m, color: d.color, label: lab(d) }; }), vlines: vl });
+    pF2.o.yRange = [-180, 180]; pF2.o.ylabel = 'Fase (°)';
+    pF2.set({ series: U.map(d => { const D = DATA.get(d.id); return { x: D.f, y: D.re.map((a, i) => Math.atan2(D.im[i], a) * 180 / Math.PI), color: d.color, label: lab(d) }; }), vlines: vl });
+  } else {
+    pF1.o.ylog = false; pF1.o.ylabel = 'Real (' + unit + ')';
+    pF1.set({ series: U.map(d => ({ x: DATA.get(d.id).f, y: DATA.get(d.id).re, color: d.color, label: lab(d) })), vlines: vl });
+    pF2.o.yRange = null; pF2.o.ylabel = 'Imag (' + unit + ')';
+    pF2.set({ series: U.map(d => ({ x: DATA.get(d.id).f, y: DATA.get(d.id).im, color: d.color, label: lab(d) })), vlines: vl });
+  }
+  drawCoh(U, vl);
+}
+
+// ====================================================================== estabilización
+const STC = { s: () => css('--acc'), f: () => '#d39b2a', d: () => '#8a7fd0', o: () => '#b9bfbb' };
+const pS = new Plot($('pS'), { ylog: true, y2: true, ylabel: 'Σ|H| (normalizada)', y2label: 'Orden del modelo', xlabel: 'Frecuencia (Hz)', link: 'stab',
+  onClick: (px, py) => togglePoleAt(px, py),
+  onHover: (px, py) => { const q = nearestPole(px, py); return q ? `polo ${q.p.f.toFixed(2)} Hz · ζ ${(q.p.zeta * 100).toFixed(2)} % · n=${q.order}` : null; } });
+const anaInputs = { sF1: 'f1', sF2: 'f2', sN: 'N', sZ: 'zmax', sTf: 'tolF', sTz: 'tolZ', autoK: 'autoK', frfKind: 'kind', unitFac: 'unitFac' };
+Object.entries(anaInputs).forEach(([id, k]) => $(id).onchange = e => { P.ana[k] = +e.target.value; commit(); });
+$('rLow').onchange = e => { P.ana.low = e.target.checked; commit(); }; $('rUp').onchange = e => { P.ana.up = e.target.checked; commit(); };
+function syncAnaInputs() { Object.entries(anaInputs).forEach(([id, k]) => $(id).value = P.ana[k]); $('rLow').checked = P.ana.low; $('rUp').checked = P.ana.up; }
+const sameIds = (a, b) => a && b && a.length === b.length && a.every(x => b.includes(x));
+const stabStale = () => S.stab && !sameIds(P.ana.stabIds, used().map(f => f.id));
+function renderStabHead() {
+  const U = used();
+  $('stabUse').textContent = `· ${U.length} FRF en uso`;
+  $('stabWarn').innerHTML = stabStale() ? `<div class="warnbar">Las FRF en uso han cambiado desde el último cálculo. <button class="b sm" onclick="runLSCF()">Recalcular</button></div>` : (!U.length ? '<div class="warnbar">No hay FRF en uso: márcalas en el árbol.</div>' : '');
+}
+$('bandFromView').onclick = () => { const r = (pS.xr && S.stab) ? pS.xr : pF1.xr; if (r) { P.ana.f1 = +r[0].toFixed(2); P.ana.f2 = +r[1].toFixed(2); syncAnaInputs(); commit(); } };
+$('runLSCF').onclick = () => { msg('Calculando LSCF…'); setTimeout(runLSCF, 20); };
+function sumFRF(U) {
+  const n = DATA.get(U[0].id).re.length, s = new Float64Array(n);
+  for (const d of U) { const D = DATA.get(d.id); let mx = 0; for (let i = 0; i < n; i++) mx = Math.max(mx, Math.hypot(D.re[i], D.im[i])); for (let i = 0; i < n; i++) s[i] += Math.hypot(D.re[i], D.im[i]) / (mx || 1); }
+  for (let i = 0; i < n; i++) s[i] /= U.length; return s;
+}
+function checkAxes(U) { const n = DATA.get(U[0].id).f.length; return U.every(d => DATA.get(d.id).f.length === n && Math.abs(d.df - U[0].df) < 1e-9); }
+function bandIdx(f, a, b) { if (b <= a) [a, b] = [b, a]; let i0 = lowerBound(f, a), i1 = Math.min(f.length - 1, lowerBound(f, b)); if (f[i1] > b && i1 > i0) i1--; if (f[i0] === 0) i0++; return [i0, i1]; }
+function runLSCF() {
+  const U = used(); if (!U.length) { msg('No hay FRF en uso'); return; }
+  if (!checkAxes(U)) { msg('Error: las FRF en uso no tienen el mismo eje de frecuencias'); return; }
+  const f = DATA.get(U[0].id).f, [i0, i1] = bandIdx(f, P.ana.f1, P.ana.f2);
+  if (i1 - i0 < 20) { msg('Banda demasiado estrecha'); return; }
+  const N = Math.max(4, Math.min(160, P.ana.N | 0)), t = performance.now();
+  let orders;
+  try { orders = MA.lscf(f, U.map(d => DATA.get(d.id)), i0, i1, N, { zetaMax: P.ana.zmax / 100, tolF: P.ana.tolF / 100, tolZ: P.ana.tolZ / 100, fmin: f[i0], fmax: f[i1] }); }
+  catch (e) { msg('Error LSCF: ' + e.message); return; }
+  S.stab = { band: [f[i0], f[i1]], orders };
+  P.ana.stabIds = U.map(d => d.id); P.ana.selPoles = [];
+  $('lscfInfo').textContent = `${i1 - i0 + 1} líneas · ${U.length} FRF · ${((performance.now() - t) / 1000).toFixed(2)} s`;
+  pS.xr = [f[i0], f[i1]];
+  commit('Diagrama de estabilización listo — selecciona polos');
+}
+function drawStab() {
+  if (!S.stab || !used().length || !DATA.has(used()[0].id)) { pS.set({ series: [], scatter: [], vlines: [] }); return; }
+  const U = P.ana.stabIds.map(frfById).filter(Boolean); if (!U.length) return;
+  const f = DATA.get(U[0].id).f, [i0, i1] = bandIdx(f, S.stab.band[0], S.stab.band[1]), s = sumFRF(U);
+  pS.o.y2Range = [0, S.stab.orders.length + 1];
+  const pts = [];
+  for (const o of S.stab.orders) for (const p of o.poles) pts.push({ x: p.f, y: o.order, color: STC[p.stab](), r: p.stab === 's' ? 3.2 : 2.4, shape: p.stab === 'o' ? 'x' : 'dot' });
+  const SP = P.ana.selPoles;
+  pS.set({ series: [{ x: f.subarray(i0, i1 + 1), y: s.subarray(i0, i1 + 1), color: css('--mute'), width: 1.2, label: 'Σ|H|' }],
+    scatter: [{ axis: 'y2', pts }, { axis: 'y2', pts: SP.map(p => ({ x: p.f, y: p.order, color: css('--acc2'), shape: 'ring', r: 4 })) }],
+    vlines: SP.map(p => ({ x: p.f, color: css('--acc2'), alpha: .35 })) });
+}
+function nearestPole(px, py) {
+  if (!S.stab || !pS._t) return null; const { X, Y2 } = pS._t; let best = null, bd = 9;
+  for (const o of S.stab.orders) for (const p of o.poles) { const d = Math.hypot(X(p.f) - px, Y2(o.order) - py); if (d < bd) { bd = d; best = { p, order: o.order }; } }
+  return best;
+}
+function togglePoleAt(px, py) {
+  const q = nearestPole(px, py); if (!q) return; const SP = P.ana.selPoles;
+  const k = SP.findIndex(s => Math.abs(s.f - q.p.f) / q.p.f < 0.003);
+  if (k >= 0) SP.splice(k, 1); else SP.push({ f: q.p.f, zeta: q.p.zeta, lr: q.p.lr, li: q.p.li, order: q.order });
+  SP.sort((a, b) => a.f - b.f); commit();
+}
+function renderChips() {
+  const SP = P.ana.selPoles;
+  $('chips').innerHTML = SP.length ? '' : '<span class="hint">Ninguno. Haz clic en los polos estables del diagrama o usa Autoseleccionar.</span>';
+  SP.forEach((p, i) => { const c = document.createElement('span'); c.className = 'chip'; c.title = 'Quitar'; c.textContent = `${p.f.toFixed(2)} Hz · ${(p.zeta * 100).toFixed(2)} %  ×`; c.onclick = () => { SP.splice(i, 1); commit(); }; $('chips').appendChild(c); });
+}
+$('clrSel').onclick = () => { P.ana.selPoles = []; commit(); };
+$('autoSel').onclick = autoSelect;
+function autoSelect() {
+  if (!S.stab) return; const O = S.stab.orders, K = Math.max(1, P.ana.autoK | 0), N = O.length, tf = P.ana.tolF / 100;
+  const sel = [];
+  for (const p of O[N - 1].poles.filter(p => p.stab === 's' || p.stab === 'f')) {
+    let ok = true;
+    for (let k = 1; k < K && ok; k++) { const o = O[N - 1 - k]; if (!o) break; ok = o.poles.some(q => q.stab !== 'o' && Math.abs(q.f - p.f) / p.f < tf); }
+    if (ok && !sel.some(s => Math.abs(s.f - p.f) / p.f < tf)) sel.push({ f: p.f, zeta: p.zeta, lr: p.lr, li: p.li, order: N });
+  }
+  P.ana.selPoles = sel; commit(`${sel.length} polos autoseleccionados`);
+}
+$('goLSFD').onclick = () => { if (!P.ana.selPoles.length) { msg('Selecciona al menos un polo'); return; } runLSFD(); };
+
+// ====================================================================== LSFD y modos
+$('runLSFD').onclick = () => runLSFD();
+function runLSFD(silent) {
+  if (!S.stab || !P.ana.selPoles.length) { msg('Primero calcula la estabilización y selecciona polos'); return; }
+  const U = used(); if (!U.length || !checkAxes(U)) { msg('FRF en uso no válidas'); return; }
+  const f = DATA.get(U[0].id).f, [i0, i1] = bandIdx(f, S.stab.band[0], S.stab.band[1]), p = P.ana.kind | 0, fac = +P.ana.unitFac || 1;
+  const poles = P.ana.selPoles;
+  const res = MA.lsfd(f, U.map(d => DATA.get(d.id)), i0, i1, poles, p, { lower: P.ana.low, upper: P.ana.up });
+  const dpI = U.findIndex(d => d.resp.c === d.ref.c && d.resp.p === d.ref.p && axisOf(d.resp.d) === axisOf(d.ref.d));
+  const taus = U.map(d => d.src?.expTau || 0), sameTau = taus.every(t => Math.abs(t - taus[0]) <= 1e-9 * Math.max(1, taus[0])), corr = sameTau && taus[0] > 0 ? 1 / taus[0] : 0;
+  S.modes = poles.map((pl, r) => {
+    const wd = pl.li, lrC = Math.min(-1e-9, pl.lr + corr), wn = Math.hypot(lrC, pl.li);
+    let shape = res.map(x => x.R[r]), mm = null;
+    if (dpI >= 0) {
+      const [a, b] = res[dpI].R[r];
+      const mg = Math.sqrt(Math.hypot(a, b)), ang = Math.atan2(b, a) / 2, sr = mg * Math.cos(ang), si = mg * Math.sin(ang);
+      shape = shape.map(([u, v]) => { const d = sr * sr + si * si; return [(u * sr + v * si) / d, (v * sr - u * si) / d]; });
+      const s2 = signOf(U[dpI].resp.d) * signOf(U[dpI].ref.d);
+      const Rr = a * fac * s2, Ri = b * fac * s2, qr = -Ri * 2 * wd, qi = Rr * 2 * wd; mm = qr / (qr * qr + qi * qi);
+    }
+    return { f: pl.f, fn: wn / 2 / Math.PI, zeta: -lrC / wn, zetaRaw: pl.zeta, pole: pl, raw: shape, shape: MA.normalizeShape(shape), mpc: MA.mpc(shape), mm };
+  });
+  S.fit = { res, ids: U.map(d => d.id), p, i0, i1, dpI, corr, tau: corr ? taus[0] : 0, tauMixed: !sameTau };
+  P.ana.fitIds = S.fit.ids;
+  renderTree();
+  if (!silent) { S.dirty = true; updateTitle(); showTab('modes'); msg(`${S.modes.length} modos estimados`); }
+}
+const modesStale = () => S.fit && !sameIds(S.fit.ids, used().map(f => f.id));
+function renderModes() {
+  const has = !!S.modes;
+  document.querySelectorAll('#p-modes .mres').forEach(e => e.style.display = has ? '' : 'none');
+  const dp = used().find(d => d.resp.c === d.ref.c && d.resp.p === d.ref.p && axisOf(d.resp.d) === axisOf(d.ref.d));
+  const ec = !S.fit ? '' : S.fit.tauMixed ? ' · <span style="color:var(--warn)">ventanas exponenciales distintas entre FRF: ζ sin corregir</span>' : S.fit.corr ? ` · ζ corregido por ventana exponencial (τ = ${fmt(S.fit.tau, 3)} s)` : '';
+  $('dpInfo').innerHTML = ec + ' · ' + (dp ? `Punto de excitación: <b>${esc(dofStr(dp.resp))}</b>` : '<span style="color:var(--warn)">Sin FRF de punto de excitación (respuesta = referencia): formas normalizadas al máximo, sin masa modal</span>');
+  $('modesWarn').innerHTML = !has ? '<div class="warnbar">Aún no hay modos: calcula la estabilización, selecciona polos y pulsa «Calcular modos».</div>' : modesStale() ? '<div class="warnbar">Las FRF en uso han cambiado desde el cálculo. <button class="b sm" onclick="runLSFD()">Recalcular</button></div>' : '';
+  if (!has) return;
+  const M = S.modes, F = S.fit.ids.map(frfById);
+  const tb = $('tblM').tBodies[0]; tb.innerHTML = '';
+  M.forEach((m, i) => {
+    const tr = document.createElement('tr'); tr.className = 'clk';
+    tr.innerHTML = `<td>${i + 1}</td><td class="n">${m.f.toFixed(2)}</td><td class="n">${(m.zeta * 100).toFixed(3)}</td><td class="n">${m.mpc.toFixed(3)}</td><td class="n">${m.mm === null ? '–' : (m.mm < 0 ? `<span style="color:var(--warn)">${fmtV(m.mm)} kg ⚠</span>` : fmtV(m.mm) + ' kg')}</td><td class="n">${(1 / (2 * m.zeta)).toFixed(1)}</td>`;
+    tr.ondblclick = () => animMode(i);
+    tb.appendChild(tr);
+  });
+  let h = '<thead><tr><th>DOF</th>' + M.map((m, i) => `<th class="n">Modo ${i + 1}<br>${m.f.toFixed(1)} Hz</th>`).join('') + '</tr></thead><tbody>';
+  F.forEach((d, k) => { h += `<tr><td style="font-family:var(--mono)">${d ? esc(dofStr(d.resp)) : '(borrada)'}</td>` + M.map(m => { const [a, b] = m.shape[k]; return `<td class="n">${Math.hypot(a, b).toFixed(3)} ∠${(Math.atan2(b, a) * 180 / Math.PI).toFixed(0)}°</td>`; }).join('') + '</tr>'; });
+  $('tblS').innerHTML = h + '</tbody>';
+  const cur = $('synSel').value;
+  $('synSel').innerHTML = F.map((d, k) => `<option value="${k}">${d ? esc(dofStr(d.resp) + ' / ' + dofStr(d.ref)) : '?'} — FRAC ${S.fit.res[k].frac.toFixed(3)}</option>`).join('');
+  if (cur && +cur < F.length) $('synSel').value = cur;
+  drawSyn(); drawMAC();
+}
+const pSyn = new Plot($('pSyn'), { ylog: true, link: 'syn', xlabel: 'Frecuencia (Hz)', ylabel: 'Magnitud' });
+const pSyn2 = new Plot($('pSyn2'), { link: 'syn', xlabel: 'Frecuencia (Hz)', ylabel: 'Fase (°)', yRange: [-180, 180] });
+$('synSel').onchange = drawSyn;
+function drawSyn() {
+  if (!S.fit) return;
+  const k = +$('synSel').value || 0, d = frfById(S.fit.ids[k]), D = DATA.get(S.fit.ids[k]), r = S.fit.res[k], { i0, i1 } = S.fit; if (!D) return;
+  const fx = D.f.subarray(i0, i1 + 1), col = d?.color || PAL[0];
+  const vl = S.modes.map((m, i) => ({ x: m.f, label: String(i + 1), alpha: .4 }));
+  pSyn.o.ylabel = `Magnitud (${d?.yUnit}/${d?.dUnit})`;
+  pSyn.set({ series: [{ x: fx, y: D.re.subarray(i0, i1 + 1).map((a, i) => Math.hypot(a, D.im[i0 + i])), color: col, label: 'medida' }, { x: fx, y: r.synth.re.map((a, i) => Math.hypot(a, r.synth.im[i])), color: css('--acc2'), dash: [5, 3], width: 1.4, label: 'síntesis' }], vlines: vl });
+  pSyn2.set({ series: [{ x: fx, y: D.re.subarray(i0, i1 + 1).map((a, i) => Math.atan2(D.im[i0 + i], a) * 180 / Math.PI), color: col, label: 'medida' }, { x: fx, y: r.synth.re.map((a, i) => Math.atan2(r.synth.im[i], a) * 180 / Math.PI), color: css('--acc2'), dash: [5, 3], label: 'síntesis' }], vlines: vl });
+  const avg = S.fit.res.reduce((s, x) => s + x.frac, 0) / S.fit.res.length;
+  $('fracInfo').textContent = `FRAC de esta FRF: ${r.frac.toFixed(4)} · media: ${avg.toFixed(4)}`;
+}
+function drawMAC() {
+  const cv = $('pMAC'); if (!S.modes || !cv.offsetParent) return;
+  const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = +cv.getAttribute('height');
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = css('--panel'); ctx.fillRect(0, 0, w, h);
+  const M = S.modes, n = M.length, L = 60, T = 14, sz = Math.max(50, Math.min(w - L - 70, h - T - 50)), c = sz / n;
+  ctx.font = '10px ' + css('--mono'); ctx.textAlign = 'center';
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = MA.mac(M[i].raw, M[j].raw); ctx.fillStyle = macColor(v); ctx.fillRect(L + j * c, T + i * c, c - 1, c - 1); if (c > 22) { ctx.fillStyle = v > .55 ? '#fff' : css('--ink'); ctx.fillText(v.toFixed(2), L + j * c + c / 2, T + i * c + c / 2 + 3); } }
+  ctx.fillStyle = css('--mute');
+  for (let i = 0; i < n; i++) { ctx.textAlign = 'right'; ctx.fillText(M[i].f.toFixed(0), L - 5, T + i * c + c / 2 + 3); ctx.save(); ctx.translate(L + i * c + c / 2, T + sz + 6); ctx.rotate(-Math.PI / 4); ctx.fillText(M[i].f.toFixed(0), 0, 4); ctx.restore(); }
+  const bx = L + sz + 18; for (let k = 0; k < 100; k++) { ctx.fillStyle = macColor(1 - k / 100); ctx.fillRect(bx, T + k * sz / 100, 12, sz / 100 + 1); }
+  ctx.textAlign = 'left'; ctx.fillText('1', bx + 16, T + 8); ctx.fillText('0', bx + 16, T + sz);
+}
+function macColor(v) { const dark = matchMedia('(prefers-color-scheme: dark)').matches; const a = dark ? [38, 44, 41] : [240, 243, 240], b = dark ? [63, 182, 168] : [15, 110, 110]; const t = Math.max(0, Math.min(1, v)) ** 0.8; return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`; }
+
+// ====================================================================== exportación
+const E = v => { const s = (v || 0).toExponential(5).toUpperCase().replace(/E([+-])(\d)$/, 'E$10$2'); return s.padStart(13); };
+const I = (v, w = 10) => String(v).padStart(w);
+function nodeNumbering() { // COMP:PUNTO -> entero
+  const keys = allPointKeys(), map = new Map();
+  const ids = keys.map(k => k.split(':')[1]); const numeric = ids.every(i => /^\d+$/.test(i)) && new Set(ids).size === ids.length;
+  if (numeric) keys.forEach((k, i) => map.set(k, +ids[i]));
+  else P.geo.comps.forEach((C, ci) => C.points.forEach((q, j) => map.set(C.name + ':' + q.id, (ci + 1) * 1000 + j + 1)));
+  return map;
+}
+function geoUNV(map) {
+  let s = '';
+  if (map.size) { s += '    -1\n    15\n'; for (const C of P.geo.comps) for (const q of C.points) { const g = pointGlobal(C.name, q.id); s += I(map.get(C.name + ':' + q.id)) + I(0) + I(0) + I(8) + E(g[0]) + E(g[1]) + E(g[2]) + '\n'; } s += '    -1\n'; }
+  if (P.geo.lines.length) { const ids = []; P.geo.lines.forEach(l => { if (map.has(l.a) && map.has(l.b)) ids.push(map.get(l.a), map.get(l.b), 0); }); s += '    -1\n    82\n' + I(1) + I(ids.length) + I(8) + '\nLINEAS\n'; for (let i = 0; i < ids.length; i += 8) s += ids.slice(i, i + 8).map(v => I(v)).join('') + '\n'; s += '    -1\n'; }
+  return s;
+}
+function exportGeoJSON() { download(safeName(P.name) + '.geo.json', JSON.stringify({ app: 'analisis-modal-geo', version: 1, geo: P.geo }, null, 1), 'application/json'); }
+function exportGeoUNV() { const map = nodeNumbering(); let t = geoUNV(map); download(safeName(P.name) + '_geometria.unv', t); msg('Geometría UNV exportada (numeración: ' + (P.geo.comps.length > 1 ? 'componente×1000 + índice' : 'nombres de punto') + ')'); }
+$('fileGeo').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    if (/\.json$|\.geo$/i.test(f.name)) {
+      const o = JSON.parse(await f.text()); const g = o.geo; if (!g?.comps) throw new Error('Sin geometría');
+      const r = await dialog('Importar geometría', `<p>${g.comps.length} componentes, ${g.lines?.length || 0} líneas.</p><div class="pg"><label>Modo</label><select id="dm"><option value="add">Añadir / actualizar</option><option value="rep">Reemplazar la actual</option></select></div>`);
+      if (!r.value) return; if (r.el.querySelector('#dm').value === 'rep') P.geo = { comps: [], lines: [] };
+      for (const C of g.comps) { const X = compByName(C.name); if (X) { X.origin = C.origin; X.color = C.color; for (const q of C.points) { const y = X.points.find(z => z.id === q.id); y ? Object.assign(y, q) : X.points.push({ ...q }); } } else P.geo.comps.push(JSON.parse(JSON.stringify(C))); }
+      for (const l of g.lines || []) addLine(l.a, l.b);
+    } else {
+      const u = MA.parseUNV(await f.arrayBuffer(), f.name); if (!u.nodes.length) throw new Error('El UNV no contiene nodos (15/2411)');
+      const r = await dialog('Importar geometría UNV', `<p>${u.nodes.length} nodos, ${u.lines.length} líneas.</p><div class="pg"><label>Componente</label><input type="text" id="dc" value="${esc(P.geo.comps[0]?.name || 'C1')}"></div>`);
+      if (!r.value) return; const cn = r.el.querySelector('#dc').value.trim() || 'C1'; let C = compByName(cn) || addComp(cn);
+      for (const n of u.nodes) { const id = String(n.id), q = C.points.find(x => x.id === id), v = { x: n.x - C.origin[0], y: n.y - C.origin[1], z: n.z - C.origin[2] }; q ? Object.assign(q, v) : C.points.push({ id, ...v }); }
+      for (const [a, b] of u.lines) addLine(cn + ':' + a, cn + ':' + b);
+    }
+    if (!S.geoComp) S.geoComp = P.geo.comps[0]?.name; geoView.fit(); animView.fit(); commit('Geometría importada'); showTab('geo');
+  } catch (err) { msg('Error: ' + err.message); }
+};
+function expCSV() {
+  if (!S.modes) return; const F = S.fit.ids.map(frfById);
+  let s = 'modo;f_amortiguada_Hz;f_natural_Hz;zeta_%;MPC;masa_modal_kg\n';
+  S.modes.forEach((m, i) => s += [i + 1, m.f.toFixed(4), m.fn.toFixed(4), (m.zeta * 100).toFixed(4), m.mpc.toFixed(4), m.mm === null ? '' : m.mm.toExponential(5)].join(';') + '\n');
+  s += '\nDOF;' + S.modes.map((m, i) => `M${i + 1}_re;M${i + 1}_im;M${i + 1}_amp;M${i + 1}_fase_deg`).join(';') + '\n';
+  F.forEach((d, k) => s += `${d ? dofStr(d.resp) : '?'};` + S.modes.map(m => { const [a, b] = m.shape[k]; return [a, b, Math.hypot(a, b), Math.atan2(b, a) * 180 / Math.PI].map(v => v.toFixed(6)).join(';'); }).join(';') + '\n');
+  download(safeName(P.name) + '_modos.csv', s.replace(/\./g, ','));
+}
+function expUNV() {
+  if (!S.modes) return; const F = S.fit.ids.map(frfById), map = nodeNumbering(); let s = geoUNV(map);
+  S.modes.forEach((m, r) => {
+    s += '    -1\n    55\n' + `Modo ${r + 1}\nAnalisis modal experimental (LSCF/LSFD)\n${P.name}\nNONE\nNONE\n`;
+    s += I(1) + I(2) + I(2) + I(8) + I(2) + I(3) + '\n' + I(2) + I(4) + I(1) + I(r + 1) + '\n' + E(m.f) + E(m.mm || 0) + E(m.zeta) + E(0) + '\n';
+    const by = new Map();
+    F.forEach((d, k) => { if (!d) return; const key = ptKey(d.resp), ax = axisOf(d.resp.d); if (!map.has(key) || ax < 0) return; if (!by.has(key)) by.set(key, [0, 0, 0]); by.get(key)[ax] += signOf(d.resp.d) * m.shape[k][0]; });
+    for (const [key, v] of by) s += I(map.get(key)) + '\n' + E(v[0]) + E(v[1]) + E(v[2]) + '\n';
+    s += '    -1\n';
+  });
+  download(safeName(P.name) + '_modos.unv', s);
+}
+function expSyn() {
+  if (!S.fit) return; const map = nodeNumbering(); let s = '';
+  S.fit.ids.forEach((id, k) => {
+    const d = frfById(id), D = DATA.get(id); if (!d || !D) return; const r = S.fit.res[k];
+    const syn = MA.synthAt(D.f, P.ana.selPoles, r.R, r.LR, r.UR, S.fit.p);
+    const rn = map.get(ptKey(d.resp)) || 0, en = map.get(ptKey(d.ref)) || 0;
+    s += '    -1\n    58\n' + `SINTESIS ${dofStr(d.resp)} / ${dofStr(d.ref)}\n${d.id2}\n${new Date().toISOString().slice(0, 19)}\nLSCF/LSFD\nNONE\n`;
+    s += I(4, 5) + I(0) + I(0, 5) + I(0) + ' ' + d.resp.c.slice(0, 10).padEnd(10) + I(rn) + I(dirCode(d.resp.d), 4) + ' ' + d.ref.c.slice(0, 10).padEnd(10) + I(en) + I(dirCode(d.ref.d), 4) + '\n';
+    s += I(5) + I(D.f.length) + I(1) + E(D.f[0]) + E(d.df) + E(0) + '\n';
+    s += I(18) + I(0, 5) + I(0, 5) + I(0, 5) + ' ' + 'Frequency'.padEnd(20) + ' ' + 'Hz'.padEnd(20) + '\n';
+    s += I(d.ySpec || 12) + I(0, 5) + I(0, 5) + I(0, 5) + ' ' + (d.yLabel || 'Response').padEnd(20) + ' ' + (d.yUnit || '').padEnd(20) + '\n';
+    s += I(d.dSpec || 13) + I(0, 5) + I(0, 5) + I(0, 5) + ' ' + 'Force'.padEnd(20) + ' ' + (d.dUnit || '').padEnd(20) + '\n';
+    s += I(0) + I(0, 5) + I(0, 5) + I(0, 5) + ' ' + 'NONE'.padEnd(20) + ' ' + 'NONE'.padEnd(20) + '\n';
+    let line = ''; for (let i = 0; i < D.f.length; i++) { line += E(syn.re[i]) + E(syn.im[i]); if ((i + 1) % 3 === 0) { s += line + '\n'; line = ''; } } if (line) s += line + '\n';
+    s += '    -1\n';
+  });
+  download(safeName(P.name) + '_sintesis.unv', s);
+}
+
+// ====================================================================== visor 3D
+function geoSig() { let s = 0, n = 0; for (const C of P.geo.comps) for (const q of C.points) { const g = pointGlobal(C.name, q.id); s += g[0] * 1.3 + g[1] * 2.7 + g[2] * 3.1; n++; } return n + ':' + s.toPrecision(10); }
+class Viewer3D {
+  constructor(cv, o) {
+    this.cv = cv; this.o = o; this.az = -0.9; this.el = 0.45; this.zoom = 1; this.pan = [0, 0]; this.ctr = [0, 0, 0]; this.size = 1; this.drag = null; this.hover = null;
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    cv.addEventListener('mousedown', e => { this.drag = { x: e.clientX, y: e.clientY, az: this.az, el: this.el, pan: [...this.pan], moved: false, panMode: e.button === 2 || e.button === 1 || e.shiftKey }; cv.style.cursor = 'grabbing'; e.preventDefault(); });
+    window.addEventListener('mousemove', e => {
+      if (this.drag) { const dx = e.clientX - this.drag.x, dy = e.clientY - this.drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) this.drag.moved = true; if (!this.drag.moved) return;
+        if (this.drag.panMode) this.pan = [this.drag.pan[0] + dx, this.drag.pan[1] + dy]; else { this.az = this.drag.az + dx * 0.01; this.el = Math.max(-1.57, Math.min(1.57, this.drag.el + dy * 0.01)); } this.draw(); return; }
+      if (e.target === cv) { const r = cv.getBoundingClientRect(); const h = this.pick(e.clientX - r.left, e.clientY - r.top); if ((h?.key) !== (this.hover?.key)) { this.hover = h; this.draw(); } }
+    });
+    window.addEventListener('mouseup', e => { if (!this.drag) return; const d = this.drag; this.drag = null; cv.style.cursor = 'grab'; if (!d.moved && e.target === cv && this.o.onClick) { const r = cv.getBoundingClientRect(); this.o.onClick(this.pick(e.clientX - r.left, e.clientY - r.top), e); } });
+    cv.addEventListener('wheel', e => { e.preventDefault(); this.zoom *= e.deltaY > 0 ? 0.9 : 1.1; this.draw(); }, { passive: false });
+    new ResizeObserver(() => this.draw()).observe(cv);
+  }
+  view(v) { [this.az, this.el] = { iso: [-0.9, 0.45], xy: [0, Math.PI / 2], xz: [0, 0], yz: [-Math.PI / 2, 0] }[v]; this.draw(); }
+  fit() {
+    const pts = []; for (const C of P.geo.comps) for (const q of C.points) pts.push(pointGlobal(C.name, q.id));
+    if (!pts.length) { this.ctr = [0, 0, 0]; this.size = 1; } else { const mn = [0, 1, 2].map(k => Math.min(...pts.map(p => p[k]))), mx = [0, 1, 2].map(k => Math.max(...pts.map(p => p[k]))); this.ctr = mn.map((v, k) => (v + mx[k]) / 2); this.size = Math.max(...mx.map((v, k) => v - mn[k])) || 1; }
+    this.zoom = 1; this.pan = [0, 0]; this._sig = geoSig(); this.draw();
+  }
+  proj(p) {
+    const w = this.cv.clientWidth, h = this.cv.clientHeight, x = p[0] - this.ctr[0], y = p[1] - this.ctr[1], z = p[2] - this.ctr[2];
+    const ca = Math.cos(this.az), sa = Math.sin(this.az), ce = Math.cos(this.el), se = Math.sin(this.el);
+    const x1 = ca * x - sa * y, y1 = sa * x + ca * y, sx = x1, sy = -se * y1 + ce * z, dep = ce * y1 + se * z;
+    const k = Math.min(w, h) * 0.42 / this.size * this.zoom;
+    return [w / 2 + sx * k + this.pan[0], h / 2 - sy * k + this.pan[1], dep];
+  }
+  pick(px, py) { let best = null, bd = 10; for (const p of (this._pts || [])) { const d = Math.hypot(p.s[0] - px, p.s[1] - py); if (d < bd) { bd = d; best = p; } } return best; }
+  draw() {
+    const cv = this.cv; if (!cv.offsetParent) return;
+    if (this._sig !== geoSig()) { this.fit(); return; }
+    const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    const sc = this.o.scene(this); ctx.font = '11px ' + css('--mono');
+    // triedro
+    const o = [44, h - 44], L = 26;
+    [['X', [1, 0, 0], '#c94a4a'], ['Y', [0, 1, 0], '#4a9c4a'], ['Z', [0, 0, 1], '#4a6ac9']].forEach(([l, v, c]) => {
+      const a = this.proj(this.ctr), b = this.proj(this.ctr.map((x, k) => x + v[k] * this.size)); const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1;
+      const ex = o[0] + dx / (Math.min(w, h) * 0.42 * this.zoom) * L, ey = o[1] + dy / (Math.min(w, h) * 0.42 * this.zoom) * L;
+      ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(ex, ey); ctx.stroke(); ctx.fillStyle = c; ctx.fillText(l, ex + 3, ey + 3);
+    });
+    if (!sc) return;
+    const P0 = new Map(sc.points.map(p => [p.key, this.proj(p.pos)]));
+    if (sc.ghost) { ctx.strokeStyle = css('--mute'); ctx.globalAlpha = .45; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.beginPath(); for (const [a, b] of sc.lines) { const p = this.proj(sc.ghost.get(a) || [0, 0, 0]), q = this.proj(sc.ghost.get(b) || [0, 0, 0]); if (!sc.ghost.has(a) || !sc.ghost.has(b)) continue; ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); } ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
+    ctx.lineWidth = 2;
+    for (const [a, b, col] of sc.lines) { const p = P0.get(a), q = P0.get(b); if (!p || !q) continue; ctx.strokeStyle = col || css('--acc'); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+    if (sc.rubber) { const p = P0.get(sc.rubber.from); if (p && this.mouse) { ctx.strokeStyle = css('--acc2'); ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(this.mouse[0], this.mouse[1]); ctx.stroke(); ctx.setLineDash([]); } }
+    for (const a of sc.arrows || []) {
+      const p = this.proj(a.pos), q = this.proj(a.pos.map((v, k) => v + a.vec[k])); ctx.strokeStyle = a.color; ctx.fillStyle = a.color; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+      const ang = Math.atan2(q[1] - p[1], q[0] - p[0]); ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0] - 7 * Math.cos(ang - .4), q[1] - 7 * Math.sin(ang - .4)); ctx.lineTo(q[0] - 7 * Math.cos(ang + .4), q[1] - 7 * Math.sin(ang + .4)); ctx.fill();
+      if (a.label) ctx.fillText(a.label, q[0] + 4, q[1] - 2);
+    }
+    this._pts = [];
+    for (const p of sc.points) {
+      const s = P0.get(p.key); this._pts.push({ key: p.key, s });
+      const hl = p.key === this.hover?.key || p.hl;
+      ctx.fillStyle = p.color || css('--acc'); ctx.beginPath(); ctx.arc(s[0], s[1], (p.r || 3.5) + (hl ? 2 : 0), 0, 7); ctx.fill();
+      if (hl) { ctx.strokeStyle = css('--acc2'); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s[0], s[1], (p.r || 3.5) + 5, 0, 7); ctx.stroke(); }
+      if (sc.labels || hl) { ctx.fillStyle = css('--ink'); ctx.fillText(p.label, s[0] + 7, s[1] - 7); }
+    }
+    if (sc.title) { ctx.fillStyle = css('--ink'); ctx.font = '600 13px ' + css('--sans'); ctx.fillText(sc.title, 12, 20); }
+    if (sc.sub) { ctx.fillStyle = css('--mute'); ctx.font = '12px ' + css('--sans'); ctx.fillText(sc.sub, 12, 38); }
+  }
+}
+
+// ====================================================================== GEOMETRÍA (pestaña)
+const geoView = new Viewer3D($('gView'), {
+  scene: v => {
+    const pts = [], lines = [], arrows = [], selPts = new Set(selOf('pt'));
+    for (const C of P.geo.comps) for (const q of C.points) { const k = C.name + ':' + q.id; pts.push({ key: k, pos: pointGlobal(C.name, q.id), color: C.color, label: k, r: C.name === S.geoComp ? 4 : 3, hl: selPts.has(k) || k === S.lineA }); }
+    for (const l of P.geo.lines) lines.push([l.a, l.b, (compByName(l.a.split(':')[0]) || {}).color]);
+    if ($('gArr').checked) {
+      const L = v.size * 0.09;
+      for (const f of P.frfs) {
+        const g = pointGlobal(f.resp.c, f.resp.p), ax = axisOf(f.resp.d); if (g && ax >= 0) { const vec = [0, 0, 0]; vec[ax] = signOf(f.resp.d) * L; arrows.push({ pos: g, vec, color: f.use ? '#2e9c5a' : '#9aa59f', label: '' }); }
+      }
+      const refs = new Set(P.frfs.map(f => dofStr(f.ref)));
+      for (const r of refs) { const [c, p, d] = r.split(':'); const g = pointGlobal(c, p), ax = axisOf(d); if (g && ax >= 0) { const vec = [0, 0, 0]; vec[ax] = -signOf(d) * L * 1.6; arrows.push({ pos: g.map((x, k) => x - vec[k]), vec, color: css('--acc2'), label: 'F' }); } }
+    }
+    return { points: pts, lines, arrows, labels: $('gLbl').checked, rubber: S.lineMode && S.lineA ? { from: S.lineA } : null,
+      title: S.lineMode ? (S.lineA ? `Crear líneas: desde ${S.lineA} → clic en el siguiente punto (Esc para terminar)` : 'Crear líneas: clic en el primer punto') : '' };
+  },
+  onClick: (hit, e) => {
+    if (S.lineMode) { if (!hit) return; if (S.lineA && S.lineA !== hit.key) { if (addLine(S.lineA, hit.key)) { S.lineA = hit.key; commit('Línea añadida'); } else { S.lineA = hit.key; geoView.draw(); } } else { S.lineA = hit.key; geoView.draw(); } return; }
+    if (!hit) return; const k = 'pt:' + hit.key; if (e.ctrlKey) { S.sel.has(k) ? S.sel.delete(k) : S.sel.add(k); } else { S.sel.clear(); S.sel.add(k); } S.anchor = k;
+    S.geoComp = hit.key.split(':')[0]; S.open.add('geo'); S.open.add('comp:' + S.geoComp); onSelect(); renderGeo();
+    tree.querySelector(`.r[data-k="${CSS.escape(k)}"]`)?.scrollIntoView({ block: 'nearest' });
+  }
+});
+$('gView').addEventListener('mousemove', e => { const r = $('gView').getBoundingClientRect(); geoView.mouse = [e.clientX - r.left, e.clientY - r.top]; if (S.lineMode && S.lineA) geoView.draw(); });
+document.querySelectorAll('[data-gv]').forEach(b => b.onclick = () => geoView.view(b.dataset.gv));
+$('gFit').onclick = () => geoView.fit(); $('gLbl').onchange = () => geoView.draw(); $('gArr').onchange = () => geoView.draw();
+function setLineMode(on) { S.lineMode = on; S.lineA = null; $('gLineMode').classList.toggle('on', on); geoView.draw(); }
+$('gLineMode').onclick = () => setLineMode(!S.lineMode);
+function renderGeo() {
+  if (S.geoComp && !compByName(S.geoComp)) S.geoComp = null; if (!S.geoComp) S.geoComp = P.geo.comps[0]?.name || null;
+  const C = compByName(S.geoComp);
+  $('gComps').tBodies[0].innerHTML = P.geo.comps.map(c => `<tr class="clk ${c.name === S.geoComp ? 'sel' : ''}" data-c="${esc(c.name)}"><td><span class="sw" style="background:${c.color}"></span>${esc(c.name)}</td><td class="n">${c.points.length}</td><td class="n">${c.origin.map(v => +v.toFixed(4)).join(', ')}</td></tr>`).join('') || '<tr><td colspan="3" class="hint">Sin componentes. Pulsa «+ Componente» o importa un UNV.</td></tr>';
+  $('gComps').querySelectorAll('tr[data-c]').forEach(tr => tr.onclick = () => { S.geoComp = tr.dataset.c; renderGeo(); geoView.draw(); });
+  $('gCompEd').style.opacity = C ? 1 : .4;
+  $('gcName').value = C?.name || ''; $('gcOx').value = C?.origin[0] ?? ''; $('gcOy').value = C?.origin[1] ?? ''; $('gcOz').value = C?.origin[2] ?? ''; $('gcCol').value = C?.color || '#0f6e6e';
+  $('gPtTitle').textContent = C ? C.name : '—';
+  const measured = new Set(P.frfs.map(f => ptKey(f.resp)));
+  $('gPts').tBodies[0].innerHTML = C ? C.points.map((q, i) => `<tr data-i="${i}"><td><input type="checkbox" class="pc" ${S.ptChecked.has(q.id) ? 'checked' : ''} style="width:auto"></td><td><input type="text" value="${esc(q.id)}" data-f="id"></td><td><input type="number" step="any" value="${q.x}" data-f="x"></td><td><input type="number" step="any" value="${q.y}" data-f="y"></td><td><input type="number" step="any" value="${q.z}" data-f="z"></td><td class="hint" title="Direcciones medidas">${P.frfs.filter(f => f.resp.c === C.name && f.resp.p === q.id).map(f => f.resp.d).join(' ')}</td></tr>`).join('') : '';
+  $('gPts').querySelectorAll('tr[data-i]').forEach(tr => {
+    const q = C.points[+tr.dataset.i];
+    tr.querySelectorAll('input[data-f]').forEach(inp => inp.onchange = () => { const fld = inp.dataset.f; if (fld === 'id') { if (!renamePoint(C.name, q.id, inp.value)) { inp.value = q.id; return; } commit('Punto renombrado'); } else { q[fld] = +inp.value || 0; commit(); } });
+    tr.querySelector('.pc').onchange = e => { e.target.checked ? S.ptChecked.add(q.id) : S.ptChecked.delete(q.id); };
+    tr.querySelector('input[data-f=id]').onfocus = () => { S.sel.clear(); S.sel.add(`pt:${C.name}:${q.id}`); renderTree(); geoView.draw(); };
+  });
+  $('dlPts').innerHTML = allPointKeys().map(k => `<option>${esc(k)}</option>`).join('');
+  $('gLnCount').textContent = `(${P.geo.lines.length})`;
+  $('gLines').tBodies[0].innerHTML = P.geo.lines.map((l, i) => `<tr><td style="font-family:var(--mono)">${esc(l.a)}</td><td>—</td><td style="font-family:var(--mono)">${esc(l.b)}</td><td style="text-align:right"><span class="x" data-i="${i}">✕</span></td></tr>`).join('') || '<tr><td class="hint">Sin líneas</td></tr>';
+  $('gLines').querySelectorAll('.x').forEach(x => x.onclick = () => { P.geo.lines.splice(+x.dataset.i, 1); commit('Línea borrada'); });
+  geoView.draw();
+}
+$('gCompAdd').onclick = newCompCmd;
+$('gCompDel').onclick = async () => { if (!S.geoComp) return; if ((await dialog('Eliminar componente', `<p>¿Eliminar <b>${esc(S.geoComp)}</b> con sus puntos y líneas?</p>`)).value) { deleteComp(S.geoComp); commit('Componente eliminado'); } };
+$('gcName').onchange = e => { if (S.geoComp && renameComp(S.geoComp, e.target.value)) commit('Componente renombrado'); else renderGeo(); };
+['gcOx', 'gcOy', 'gcOz'].forEach((id, k) => $(id).onchange = e => { const C = compByName(S.geoComp); if (C) { C.origin[k] = +e.target.value || 0; commit(); } });
+$('gcCol').onchange = e => { const C = compByName(S.geoComp); if (C) { C.color = e.target.value; commit(); } };
+$('gPtAdd').onclick = () => { let C = compByName(S.geoComp); if (!C) { C = addComp('C1'); S.geoComp = C.name; } const last = C.points[C.points.length - 1]; C.points.push({ id: nextPointId(C), x: last?.x || 0, y: last ? +(last.y + 0.1).toFixed(6) : 0, z: last?.z || 0 }); commit('Punto añadido'); setTimeout(() => { const ins = $('gPts').querySelectorAll('tr:last-child input[data-f=id]'); ins[0]?.focus(); ins[0]?.select(); }, 30); };
+$('gPtDel').onclick = () => { if (!S.geoComp || !S.ptChecked.size) { msg('Marca los puntos a eliminar'); return; } deletePoints(S.geoComp, [...S.ptChecked]); S.ptChecked.clear(); commit('Puntos eliminados'); };
+$('gPtWrap').addEventListener('paste', e => {
+  const t = e.clipboardData.getData('text'); const rows = t.split(/\r?\n/).map(l => l.trim().replace(/,(?=\d)/g, '.').split(/[\t;\s]+/)).filter(r => r.length >= 4 && r.slice(1, 4).every(v => isFinite(+v)));
+  if (rows.length < 1 || (rows.length === 1 && e.target.tagName === 'INPUT')) return;
+  e.preventDefault(); let C = compByName(S.geoComp); if (!C) { C = addComp('C1'); S.geoComp = C.name; }
+  let n = 0; for (const r of rows) { const id = r[0], v = { x: +r[1], y: +r[2], z: +r[3] }; const q = C.points.find(x => x.id === id); q ? Object.assign(q, v) : C.points.push({ id, ...v }); n++; }
+  geoView.fit(); commit(`${n} puntos pegados en ${C.name}`);
+});
+$('gGrid').onclick = () => {
+  let C = compByName(S.geoComp); if (!C) { C = addComp('C1'); S.geoComp = C.name; }
+  const [n1, n2] = ($('gRC').value.match(/\d+/g) || [3, 3]).map(Number), d1 = +$('gD1').value, d2 = +$('gD2').value, pl = $('gPl').value; let id = +$('gId0').value || 1;
+  const ids = [];
+  for (let i = 0; i < n2; i++) { const row = []; for (let j = 0; j < n1; j++) { const a = j * d1, b = i * d2; const q = { id: String(id++), x: 0, y: 0, z: 0 }; q[pl[0].toLowerCase()] = a; q[pl[1].toLowerCase()] = b; const old = C.points.find(x => x.id === q.id); old ? Object.assign(old, q) : C.points.push(q); row.push(q.id); } ids.push(row); }
+  if ($('gCon').checked) for (let i = 0; i < n2; i++) for (let j = 0; j < n1; j++) { if (j + 1 < n1) addLine(C.name + ':' + ids[i][j], C.name + ':' + ids[i][j + 1]); if (i + 1 < n2) addLine(C.name + ':' + ids[i][j], C.name + ':' + ids[i + 1][j]); }
+  geoView.fit(); commit(`Rejilla ${n1}×${n2} generada en ${C.name}`);
+};
+$('gLine').onclick = () => {
+  let C = compByName(S.geoComp); if (!C) { C = addComp('C1'); S.geoComp = C.name; }
+  const n = +$('gLn').value | 0, d = +$('gLd').value, ax = $('gLa').value.toLowerCase(); let id = +$('gId0').value || 1, prev = null;
+  for (let i = 0; i < n; i++) { const q = { id: String(id++), x: 0, y: 0, z: 0 }; q[ax] = i * d; const old = C.points.find(x => x.id === q.id); old ? Object.assign(old, q) : C.points.push(q); if (prev && $('gCon').checked) addLine(C.name + ':' + prev, C.name + ':' + q.id); prev = q.id; }
+  geoView.fit(); commit(`Línea de ${n} puntos generada`);
+};
+$('gFromFRF').onclick = () => { createPointsFromFRF(false); geoView.fit(); };
+$('gLnAdd').onclick = () => {
+  const norm = s => { s = s.trim(); if (!s.includes(':') && S.geoComp) s = S.geoComp + ':' + s; return s; };
+  const a = norm($('gLa1').value), b = norm($('gLa2').value), ks = new Set(allPointKeys());
+  if (!ks.has(a) || !ks.has(b)) { msg('Algún punto no existe (formato COMP:PUNTO, o sólo PUNTO del componente activo)'); return; }
+  if (addLine(a, b)) { $('gLa1').value = b; $('gLa2').value = ''; $('gLa2').focus(); commit('Línea añadida'); } else msg('Línea repetida o inválida');
+};
+$('gLa2').addEventListener('keydown', e => { if (e.key === 'Enter') $('gLnAdd').click(); });
+$('gLnOrder').onclick = () => { const C = compByName(S.geoComp); if (!C) return; let n = 0; for (let i = 1; i < C.points.length; i++) if (addLine(C.name + ':' + C.points[i - 1].id, C.name + ':' + C.points[i].id)) n++; commit(`${n} líneas añadidas`); };
+$('gLnClr').onclick = () => { const c = S.geoComp; if (!c) return; P.geo.lines = P.geo.lines.filter(l => !l.a.startsWith(c + ':') && !l.b.startsWith(c + ':')); commit('Líneas del componente borradas'); };
+
+// ====================================================================== ANIMACIÓN
+let animIdx = 0, animT0 = performance.now();
+const animView = new Viewer3D($('aView'), { scene: animScene });
+document.querySelectorAll('[data-av]').forEach(b => b.onclick = () => animView.view(b.dataset.av));
+$('aFit').onclick = () => animView.fit();
+$('aMode').onchange = e => { animIdx = +e.target.value; };
+function renderAnimList() {
+  $('aMode').innerHTML = (S.modes || []).map((m, i) => `<option value="${i}">${i + 1} · ${m.f.toFixed(2)} Hz · ζ ${(m.zeta * 100).toFixed(2)} %</option>`).join('');
+  if (S.modes) $('aMode').value = Math.min(animIdx, S.modes.length - 1);
+  if (!P.geo.comps.length && P.frfs.length) msg('No hay geometría: créala en la pestaña Geometría o usa «Crear puntos desde FRF»');
+}
+function animMode(i) { animIdx = i; showTab('anim'); $('aMode').value = i; }
+function animScene(v) {
+  const m = S.modes?.[animIdx];
+  const base = new Map(); for (const C of P.geo.comps) for (const q of C.points) base.set(C.name + ':' + q.id, pointGlobal(C.name, q.id));
+  const lines = P.geo.lines.map(l => [l.a, l.b, (compByName(l.a.split(':')[0]) || {}).color]);
+  if (!m) return { points: [...base].map(([k, p]) => ({ key: k, pos: p, label: k, color: css('--mute') })), lines, labels: true, title: S.modes ? '' : 'Sin modos calculados' };
+  const th = $('aPlay').checked ? (performance.now() - animT0) / 1000 * 2 * Math.PI * (+$('aSpd').value / 100 * 2.5) : 0;
+  const amp = +$('aAmp').value / 100 * v.size * 0.4;
+  const disp = new Map(); let mx = 0;
+  S.fit.ids.forEach((id, k) => {
+    const f = frfById(id); if (!f) return; const ax = axisOf(f.resp.d); if (ax < 0) return; const key = ptKey(f.resp);
+    const [a, b] = m.shape[k]; mx = Math.max(mx, Math.hypot(a, b));
+    if (!disp.has(key)) disp.set(key, [0, 0, 0]); disp.get(key)[ax] = signOf(f.resp.d) * (a * Math.cos(th) - b * Math.sin(th));
+  });
+  // interpolación simple: nodos sin medida = media de vecinos medidos (iterativa)
+  if ($('aInterp').checked) {
+    const nb = new Map(); for (const l of P.geo.lines) { (nb.get(l.a) || nb.set(l.a, []).get(l.a)).push(l.b); (nb.get(l.b) || nb.set(l.b, []).get(l.b)).push(l.a); }
+    const free = [...base.keys()].filter(k => !disp.has(k) && nb.has(k)); const tmp = new Map(free.map(k => [k, [0, 0, 0]]));
+    for (let it = 0; it < 30 && free.length; it++) for (const k of free) { const ns = nb.get(k); const s = [0, 0, 0]; for (const n of ns) { const d = disp.get(n) || tmp.get(n) || [0, 0, 0]; for (let j = 0; j < 3; j++) s[j] += d[j]; } tmp.set(k, s.map(x => x / ns.length)); }
+    tmp.forEach((v2, k) => disp.set(k, v2));
+  }
+  const measured = new Set(S.fit.ids.map(id => frfById(id)).filter(Boolean).map(f => ptKey(f.resp)));
+  const pts = [], ghost = new Map(base);
+  for (const [k, p] of base) { const d = disp.get(k) || [0, 0, 0]; pts.push({ key: k, pos: p.map((x, j) => x + d[j] / (mx || 1) * amp), label: k, color: measured.has(k) ? css('--acc2') : css('--mute'), r: measured.has(k) ? 4 : 2.5 }); }
+  return { points: pts, lines, ghost: $('aUnd').checked ? ghost : null, labels: $('aLbl').checked,
+    title: `Modo ${animIdx + 1}: ${m.f.toFixed(2)} Hz   ζ = ${(m.zeta * 100).toFixed(2)} %   MPC = ${m.mpc.toFixed(3)}`,
+    sub: [...measured].filter(k => !base.has(k)).length ? `⚠ ${[...measured].filter(k => !base.has(k)).length} DOF medidos sin punto en la geometría` : '' };
+}
+(function loop() { requestAnimationFrame(loop); if (S.tab === 'anim' && S.modes) animView.draw(); })();
+
+// ====================================================================== arranque
+P = newProject(); resetHistory(); syncAnaInputs(); refreshAll(); showTab('frf');
+(async () => { const a = await idbGet('autosave'); if (a) msg(`Hay un autoguardado de «${a.name}» (${new Date(a.t).toLocaleString()}): Archivo → Recuperar autoguardado`); })();
+// ====================================================================== versión, instalación y uso sin conexión
+$('appv').textContent = APP_VERSION;
+function offStatus() {
+  const el = $('offst'); if (!el) return;
+  if (location.protocol === 'file:') { el.textContent = '✔ Archivo local'; el.title = 'Esta copia funciona sin internet'; return; }
+  if (!('serviceWorker' in navigator)) { el.textContent = '⚠ Sin soporte sin conexión'; return; }
+  navigator.serviceWorker.getRegistration().then(async r => {
+    const ok = r && r.active && (await caches.match('index.html', { ignoreSearch: true }));
+    el.textContent = ok ? '✔ Disponible sin conexión' : '⚠ Aún no guardada para uso sin conexión';
+    el.title = ok ? 'Se abre aunque no haya internet; con internet se actualiza sola' : 'Abre esta dirección con conexión y espera unos segundos';
+  }).catch(() => { el.textContent = ''; });
+}
+function updBanner() {
+  if ($('updb')) return; const d = document.createElement('div'); d.id = 'updb'; d.setAttribute('role', 'status');
+  d.style.cssText = 'position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:120;background:#0f2a29;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font:600 13px var(--sans);display:flex;gap:12px;align-items:center';
+  d.innerHTML = 'Hay una versión nueva de la herramienta <button type="button" id="updgo" style="background:#7fe0d2;color:#0f2a29;border:0;border-radius:7px;padding:6px 12px;font:600 13px inherit;cursor:pointer">Actualizar</button><button type="button" id="updno" aria-label="Cerrar" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer">×</button>';
+  document.body.appendChild(d);
+  $('updgo').onclick = async () => { if (S.dirty && !(await confirmSave())) return; S.dirty = false; location.reload(); };
+  $('updno').onclick = () => d.remove();
+}
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'upd') updBanner(); });
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (x) {}
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(() => setTimeout(offStatus, 800)).catch(() => offStatus()));
+} else offStatus();
+// abrir ficheros .modal con doble clic cuando la herramienta está instalada (Chrome / Edge)
+if ('launchQueue' in window) launchQueue.setConsumer(async p => { if (p.files && p.files.length) { if (!await confirmSave()) return; try { await openHandle(p.files[0]); } catch (e) { msg('No se pudo abrir: ' + e.message); } } });
+window.APP = { get P() { return P; }, S, DATA, serialize, deserialize, loadProjectObj, importUNV, runLSCF, autoSelect, runLSFD, setFrfDofs, commit, renameComp, undo, redo };
+</script>
+</body>
+</html>

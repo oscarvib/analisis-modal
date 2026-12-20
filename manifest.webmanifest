@@ -1,0 +1,19 @@
+{
+ "name": "Análisis modal experimental",
+ "short_name": "Modal",
+ "description": "Análisis modal experimental desde UNV: procesado de impactos, LSCF/LSFD, geometría por componentes y animación de modos.",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0a2a29",
+ "theme_color": "#0f6e6e",
+ "lang": "es",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+ ],
+ "file_handlers": [
+  {"action": "./index.html", "accept": {"application/json": [".modal"]}}
+ ]
+}
