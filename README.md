@@ -14,6 +14,7 @@ Abre `index.html` en el navegador (Chrome o Edge recomendados). No necesita inst
 - **Estabilización LSCF** (denominador común, dominio z) con selección de polos por clic o automática.
 - **Modos LSFD** con residuos inferior y superior: tabla con f, ζ, MPC y masa modal, AutoMAC, síntesis frente a medida (FRAC) y corrección del amortiguamiento por la ventana exponencial.
 - **Animación 3D** de las formas modales, con interpolación de los puntos sin medida.
+- **Vídeo de los modos** (MP4, o WebM si el navegador no graba MP4): bucle continuo de N ciclos, 720p / 1080p / cuadrado, encuadre automático; un modo o todos (un fichero por modo).
 - **Exportación**: modos en CSV y UNV (15/82/55), FRF sintetizadas (UNV 58) y geometría (JSON o UNV).
 
 ## Ejemplos (`ejemplos/`)
